@@ -58,7 +58,7 @@ const PzStory = {
     const step = () => {
       if (i >= lines.length) {
         el.innerHTML = `<div class="pz-story-box end"><p>${tail}</p><button class="pz-btn go" data-s>${ev.k === 'recruit' ? '同行' : '收下'}</button></div>`;
-        if (typeof Audio2 !== 'undefined') Audio2.play('pickup');
+        if (typeof Audio2 !== 'undefined') Audio2.play('reward_get');
         el.querySelector('[data-s]').onclick = (e) => { e.stopPropagation(); el.remove(); this.show(list, root, done); };
         el.onclick = null; return;
       }

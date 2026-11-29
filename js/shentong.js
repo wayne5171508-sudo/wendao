@@ -88,7 +88,7 @@ const ST = {
         foot.querySelector('[data-st="ok"]').onclick = () => {
           if (this.busy) return; this.busy = true; foot.querySelectorAll('button').forEach((b) => (b.disabled = true));
           if (!this.choose(p.realm, sel)) { this.close(); return; }
-          if (typeof Audio2 !== 'undefined') Audio2.play('up');
+          if (typeof Audio2 !== 'undefined') Audio2.play('shentong_get');
           UI.toast(`領悟神通「${s.name}」`, '#ffe7a0');
           if (this.pending()) { this.busy = false; this.offer(ov); } else this.close();
         };

@@ -317,12 +317,12 @@ const Story = {
       // 三、成功
       if (fx) fx.classList.add('on'); ring.classList.add('burst'); $('#scene').classList.add('bt-white');
       FX.flash = 1; FX.ring(footX, cy, '#ffe7a0', 20, 420, 1.3, 7); FX.burst(footX, cy, '#ffe7a0', 70, 380, 4, 1.3);
-      Audio2.play('up'); Audio2.play('gong');
+      Audio2.play('break_ok');   // 1129：突破成功（取代合成 up＋gong）
       UI.banner(res.major ? `晉入${REALMS[Math.floor(res.to / 3)]}期` : lvName(res.to), res.major ? '脫胎換骨，壽元大增' : '瓶頸破開，修為精進');
       const after = S.stats(), f = (v) => (typeof v === 'number' ? U.fmt(v) : v), row = (n, a, b) => `<div><span>${n}</span><b>${f(a)}</b><i>→</i><b class="up">${f(b)}</b></div>`;
       panel = `<h3>${lvName(res.to)}</h3><div class="bt-stats">${row('氣血', before.hp, after.hp)}${row('攻擊', before.atk, after.atk)}${row('防禦', before.def, after.def)}${row('靈力', before.mp, after.mp)}${row('修煉', rate0.toFixed(1) + '／息', S.rate().toFixed(1) + '／息')}</div><div class="row center"><button class="seal" id="btOk">穩固境界</button></div>`;
     } else {
-      ring.classList.add('broken'); Audio2.play('fail');
+      ring.classList.add('broken'); Audio2.play('break_fail');
       // 已在最低境界（凝氣初期）時不會再跌，只散去一半修為
       const drop = res.to < res.from;
       UI.banner(res.major ? '渡劫失敗' : '突破失敗', drop ? '道基受震，境界跌落' : '道基受震，修為散去');

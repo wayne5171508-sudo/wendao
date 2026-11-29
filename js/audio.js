@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════
 
 const AUDIO_KEY = 'wendao_audio';
-const BGM_SRC = { home: 'assets/audio/bgm_home.mp3', battle: 'assets/audio/bgm_battle.mp3', boss: 'assets/audio/bgm_boss.mp3', gacha: 'assets/audio/bgm_gacha.mp3', trib: 'assets/audio/bgm_trib.mp3', tribIntro: 'assets/audio/bgm_trib_intro.mp3', pz_battle: 'assets/audio/bgm_pz_battle.mp3', pz_boss: 'assets/audio/boss_bgm.mp3' };
+const BGM_SRC = { home: 'assets/audio/bgm_home.mp3', battle: 'assets/audio/bgm_battle.mp3', boss: 'assets/audio/bgm_boss.mp3', gacha: 'assets/audio/bgm_gacha.mp3', trib: 'assets/audio/bgm_trib.mp3', tribIntro: 'assets/audio/bgm_trib_intro.mp3', pz_battle: 'assets/audio/bgm_pz_battle.mp3', pz_boss: 'assets/audio/bgm_pz_boss.mp3', pz_mine: 'assets/audio/bgm_mine.mp3' };   // 1129：轉珠首領改 bgm_pz_boss（王關全程、所有首領換相）；礦脈 bgm_mine
 // 短音效：assets/audio/sfx_<key>.mp3
 const SFX_SRC = { slash: 'slash', crit: 'crit', hurt: 'hurt', cast: 'cast', thunder: 'thunder', gather: 'gather', divine: 'divine', meditate: 'meditate',
   reveal_fan: 'reveal_fan', reveal_ling: 'reveal_ling', reveal_xuan: 'reveal_xuan', reveal_xian: 'reveal_xian', reveal_shen: 'reveal_shen' };
@@ -21,13 +21,15 @@ const MOOD_BGM = { title: 'home', village: 'home', sect: 'home', wild: 'home', d
 // 遊戲內音效名稱 → 素材（含音量、音高隨機）；沒有列在這裡的只用合成
 const SFX_MAP = { swing1: ['slash', 0.8, 0.06], swing2: ['slash', 0.8, 0.06], swing3: ['slash', 0.9, 0.04], hitHeavy: ['crit', 0.9, 0.04], hurt: ['hurt', 0.9, 0.05], thunder: ['thunder', 0.85, 0.04], cast: ['cast', 0.7, 0.03], gather: ['gather', 0.8, 0], divine: ['divine', 1, 0], meditate: ['meditate', 0.3, 0] };
 // 個別 BGM 音量（相對其他曲，1＝原音量）：轉珠戰鬥曲偏大聲，壓到 45%
-const BGM_VOL = { pz_battle: 0.45, pz_boss: 0.45 };   // 首領曲響度已對齊轉珠戰鬥曲（-16 LUFS），用同樣倍率
+const BGM_VOL = { pz_battle: 0.45, pz_boss: 0.30, pz_mine: 0.27 };   // 1129 實測：轉珠戰鬥曲 -16.3、首領曲 -12.9、礦脈曲 -12.0 LUFS，依響度差壓到與戰鬥曲同樣大聲   // 首領曲響度已對齊轉珠戰鬥曲（-16 LUFS），用同樣倍率
 // 個別 BGM 淡入秒數（沒列的用 FADE）；首領曲進場 0.5 秒淡入
 const BGM_FADE_IN = { pz_boss: 0.5 };
 // 轉珠音效音量表（相對值，之後只改這裡）：master＝整體倍率，其餘為各音效倍率；
 // 消除音量隨 Combo 遞增：每多 1 Combo +clearStep，最多 clearMax 倍
 const PZ_SFX_VOL = { master: 2.5, pz_pick: 1, pz_drag: 0.8, pz_land: 1, pz_heal: 1, sk_open: 1,
   pz_combo_hi: 1, stage_select: 1, stage_start: 1, stage_next_walk: 1, stage_next_door: 1,
+  pz_win: 1, pz_lose: 1, pz_leech: 1, monster_death: 1, mine_stone: 1, mine_rockfall: 1, break_ok: 1, break_fail: 1, daily_get: 1, reward_get: 1, fang_on: 1,
+  gacha_ten: 1, gacha_sr: 1, shentong_get: 1, star_up: 1, ui_error: 1, page: 1,
   atk_wood: 1, atk_water: 1, atk_fire: 1, atk_light: 1, atk_dark: 1, gacha_draw: 1, gacha_ssr_pre: 1, gacha_ssr: 1, pz_clear: 1, pz_cast: 1.1, pz_hit: 1, pz_hurt: 1.1, pz_five: 1.3, clearStep: 0.06, clearMax: 1.5 };
 // 轉珠音檔（之後只改這裡）：assets/audio/<file>_<n>.mp3（n 從 1 起）或 <file>.mp3；只載入 js/asset-list.js 有列的檔（缺檔不請求、不 404），一個都沒有就用合成音
 //   檔名開頭 pz_／atk_／fx_／sk_ 第一次點畫面就載；gacha_ 進轉珠地圖才載（Audio2.loadLazy）
@@ -50,6 +52,22 @@ const PZ_SFX_FILES = {
   atk_wood: { file: 'atk_wood', vol: 0.4 }, atk_water: { file: 'atk_water', vol: 0.4 }, atk_fire: { file: 'atk_fire', vol: 0.4 },
   atk_light: { file: 'atk_light', vol: 0.4 }, atk_dark: { file: 'atk_dark', vol: 0.4 },
   gacha_draw: { file: 'gacha_draw', vol: 0.4 }, gacha_ssr_pre: { file: 'gacha_ssr_pre', vol: 0.4 }, gacha_ssr: { file: 'gacha_ssr', vol: 0.4 },
+  // 1129 音效（vol 依實測響度對齊 -17.7 LUFS 的轉場音：0.4 ×10^((−17.7 − 該檔 LUFS) ÷ 20)；命中類每回合響多次再壓低）
+  pz_pick: { file: 'pz_pick', vol: 0.8, max: 1 },                     // 拿起珠子
+  pz_hit: { file: 'pz_hit_foe', vol: 0.11, minGap: 0.08, max: 1 },   // 攻擊命中敵人（事件名沿用 pz_hit）
+  mine_stone: { file: 'mine_stone', vol: 0.18, minGap: 0.08, max: 1 },   // 礦脈命中礦石怪（取代 pz_hit）
+  monster_death: { file: 'monster_death', vol: 0.44, max: 2 },       // 怪物倒下
+  pz_leech: { file: 'pz_leech', vol: 0.32, max: 1 },                 // 吸血（隊伍吸血、首領吸血）
+  mine_rockfall: { file: 'mine_rockfall', vol: 0.31, max: 1 },       // 礦脈首領大招「礦石崩落」（取代該次 pz_hurt）
+  pz_win: { file: 'pz_win', vol: 0.28, max: 1 }, pz_lose: { file: 'pz_lose', vol: 0.26, max: 1 },   // 轉珠通關／失敗（含礦脈）
+  break_ok: { file: 'break_ok', vol: 0.24, max: 1 }, break_fail: { file: 'break_fail', vol: 0.3, max: 1 },   // 突破成功／失敗
+  daily_get: { file: 'daily_get', vol: 0.58, max: 1 },              // 簽到領取（原檔 -40.6 LUFS：檔案已 +26dB 加限幅補到 -21.0 LUFS，峰值 -0.8 dBTP，其餘用 vol 補）
+  reward_get: { file: 'reward_get', vol: 0.5, max: 1 },             // 獎勵入帳：掃蕩完成、星塵兌換、章節完成、招募
+  fang_on: { file: 'fang_on', vol: 0.28, max: 1 },                  // 放送開始：首通放送觸發、使用放送券
+  gacha_ten: { file: 'gacha_ten', vol: 0.16, max: 1 }, gacha_sr: { file: 'gacha_sr', vol: 0.25, max: 2 },   // 十連開抽／翻出 SR
+  shentong_get: { file: 'shentong_get', vol: 0.22, max: 1 }, star_up: { file: 'star_up', vol: 0.28, max: 1 },   // 神通領悟／角色升星
+  ui_error: { file: 'ui_error', vol: 0.38, minGap: 0.3, max: 1 },   // 錯誤提示：體力、靈石、次數不足
+  page: { file: 'ui_tap', vol: 0.6, minGap: 0.06, max: 1 },         // 點擊、翻頁（取代合成 page 的 10 處）
 };
 // 隊員攻擊音：遊戲屬性 → 音檔（遊戲沒有光、闇：金→光、土→闇；改這裡就好）
 //   metalLayer：攻擊起音疊一個 0.1 秒內的合成金屬敲擊，音量為主音的 metalVol 倍；主音檔缺時不疊
@@ -60,12 +78,12 @@ const FADE = 0.7, FADE_IN_DELAY = 0.4, SFX_MAX = 4, MEDITATE_VOL = 0.16;   // �
 
 const Audio2 = {
   ctx: null, bgmBus: null, sfxBus: null, synthOut: null, verb: null,
-  set: { bgm: 0.7, sfx: 0.8, mute: false },
+  set: { bgm: 0.5, sfx: 0.8, mute: false },   // 1129：BGM 預設 0.7 → 0.5（只影響沒拉過音量的玩家，見 loadSet）
   mood: 'title', cur: null, want: 'home', tracks: {}, buffers: {}, active: {}, loops: {}, nextT: 0, beat: 0, drone: null,
   get musOn() { return !this.set.mute && this.set.bgm > 0; },
   get sfxOn() { return !this.set.mute && this.set.sfx > 0; },
 
-  loadSet() { try { Object.assign(this.set, JSON.parse(localStorage.getItem(AUDIO_KEY) || '{}')); } catch (e) {} },
+  loadSet() { try { const s = JSON.parse(localStorage.getItem(AUDIO_KEY) || '{}'); if (!s.bgmUser) delete s.bgm; Object.assign(this.set, s); } catch (e) {} },   // 沒手動拉過 BGM（bgmUser）就用新預設
   saveSet() { try { localStorage.setItem(AUDIO_KEY, JSON.stringify(this.set)); } catch (e) {} },
   applyVol() {
     if (!this.ctx) return;
@@ -74,7 +92,7 @@ const Audio2 = {
     this.sfxBus.gain.setTargetAtTime(m * this.set.sfx * 0.9, t, 0.05);
     document.querySelectorAll('#btnMute').forEach((b) => { b.textContent = this.set.mute ? '靜' : '聲'; b.classList.toggle('off', this.set.mute); });
   },
-  setVol(kind, v) { this.set[kind] = U.clamp(v, 0, 1); this.saveSet(); this.applyVol(); },
+  setVol(kind, v) { this.set[kind] = U.clamp(v, 0, 1); if (kind === 'bgm') this.set.bgmUser = true; this.saveSet(); this.applyVol(); },
   toggleMute() { this.set.mute = !this.set.mute; this.saveSet(); this.unlock(); this.applyVol(); },
 
   // 第一次點擊畫面時呼叫（瀏覽器自動播放限制）
@@ -134,7 +152,7 @@ const Audio2 = {
         .catch(() => { this.sfxState[k] = 'missing'; console.warn(`[音效] 找不到或無法解碼：${url}`); });
     };
     for (const k of Object.keys(SFX_SRC)) load(k, `assets/audio/sfx_${k}.mp3`);
-    this._load = load; this.loadList(/^(pz|atk|fx|sk|stage)_/);
+    this._load = load; this.loadList(/^(pz|atk|fx|sk|stage|break|daily|fang|mine|monster|reward|shentong|star|ui)_/);
     if (this.lazyWant) this.loadLazy();
   },
   // 轉珠音檔只載清單裡有的：pz_drag_1.mp3 → buffers.pz_drag_1、atk_wood.mp3 → buffers.atk_wood
