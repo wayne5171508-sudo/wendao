@@ -806,7 +806,7 @@ const Puzzle = {
     } else add('pz-five', pos);
     add('pz-five-beam', `left:${cx}px;top:${PZ_LAYOUT.topMin * 0.35}px;height:${cy - PZ_LAYOUT.topMin * 0.35}px;width:${cell * 1.6}px`);
     if (G.c !== 'heart') add('pz-flash', '');
-    if (ghost) return;
+    if (ghost || FX.noShake) return;   // 設定頁「畫面震動」關閉時不晃
     this.root.classList.remove('pz-shake'); void this.root.offsetWidth; this.root.classList.add('pz-shake');
   },
   fx(t) {
@@ -843,13 +843,13 @@ const Puzzle = {
     const A = typeof Audio2 !== 'undefined' ? Audio2 : null, st = S.d.settings || (S.d.settings = {}), vibOn = st.vib !== false;
     const sl = (id, k, lab) => `<label class="pz-set"><span>${lab}</span><input type="range" min="0" max="100" id="${id}" value="${A ? Math.round(A.set[k] * 100) : 0}" aria-label="${lab}"><b id="${id}N">${A ? Math.round(A.set[k] * 100) : 0}</b></label>`;
     this.endPanel(`<h3>設定</h3>${sl('pzVb', 'bgm', '配樂')}${sl('pzVs', 'sfx', '音效')}
-      <label class="pz-set"><span>震動</span><button class="pz-btn" id="pzVib">${vibOn ? '開' : '關'}</button></label>
+      ${navigator.vibrate ? `<label class="pz-set"><span>手機震動</span><button class="pz-btn" id="pzVib">${vibOn ? '開' : '關'}</button></label>` : ''}
       <label class="pz-set"><span>技能施放前確認</span><button class="pz-btn" id="pzSkc">${st.skConfirm !== false ? '開' : '關'}</button></label>`,
       [['說明', () => this.help()], ['撤退', () => this.retreat(true)], ['繼續', () => this.endClose(), 'go']]);
     const q = (s) => this.root.querySelector(s);
     [['#pzVb', 'bgm'], ['#pzVs', 'sfx']].forEach(([id, k]) => (q(id).oninput = (e) => { if (A) { A.unlock(); A.setVol(k, e.target.value / 100); } q(id + 'N').textContent = e.target.value; }));
     q('#pzSkc').onclick = (e) => { st.skConfirm = st.skConfirm === false; S.save(); e.target.textContent = st.skConfirm ? '開' : '關'; };
-    q('#pzVib').onclick = (e) => { st.vib = st.vib === false; S.save(); e.target.textContent = st.vib !== false ? '開' : '關'; this.vib(20); };
+    if (q('#pzVib')) q('#pzVib').onclick = (e) => { st.vib = st.vib === false; S.save(); e.target.textContent = st.vib !== false ? '開' : '關'; this.vib(20); };
   },
   endClose() { this.root.querySelector('#pzEnd').classList.add('hidden'); },
   // 撤退＝失敗（體力不退）
