@@ -364,7 +364,7 @@ Object.assign(UI, {
       { '#uY': () => { Dao.unbond(); this.close(); this.dao(); }, '#uN': () => this.close() }));
     $$('#dSim', () => { g.simOnline = !g.simOnline; S.save(); this.dao(); });
     $$('.dao-pid', () => { try { navigator.clipboard.writeText(g.pid); this.toast('已複製道侶編號', '#ff9ec4'); } catch (e) {} });
-    $$('[data-gift]', (b) => { const r = Dao.gift(b.dataset.gift); if (r === true) { Audio2.play('pickup'); this.toast(`贈送${ITEMS[b.dataset.gift].name}，親密度 +${DAO.gifts[b.dataset.gift]}`, '#ff9ec4'); } else this.toast(r, '#ff9a9a'); this.dao(); this.hud(); });
+    $$('[data-gift]', (b) => { const r = Dao.gift(b.dataset.gift); if (r === true) { Audio2.play('buy'); this.toast(`贈送${ITEMS[b.dataset.gift].name}，親密度 +${DAO.gifts[b.dataset.gift]}`, '#ff9ec4'); } else this.toast(r, '#ff9a9a'); this.dao(); this.hud(); });
     $$('[data-unlock]', (b) => { if (Dao.unlock(b.dataset.unlock)) { Audio2.play('gong'); this.toast(`開闢${Dao.room(b.dataset.unlock).name}`, '#ffe7a0'); this.daoRoom = b.dataset.unlock; } this.dao(); this.hud(); });
     $$('[data-style]', (b, e) => { e.stopPropagation(); const [r, s] = b.dataset.style.split(':'); Dao.setStyle(r, s); this.daoRoom = r; Audio2.play('page'); this.dao(); });
     $$('[data-room]', (b) => { this.daoRoom = b.dataset.room; this.dao(); });
@@ -388,7 +388,7 @@ Object.assign(UI, {
   // 雙方共用：演出與結算；guest 為受邀方（用房主的合修室與風格，不付維持費）
   async daoDualRun(o) {
     const R = Dao.room(o.room), sync = (m) => typeof Cloud !== 'undefined' && Cloud.toPartner({ type: 'dualCtl', ...m });
-    UI.close(); this.daoSpeed = o.speed || 1;
+    UI.close(); this.daoSpeed = o.speed || 1; Audio2.setMood('dual');
     await this.fade(true);
     $('#app').classList.add('gacha-show'); requestAnimationFrame(() => FX.resize());
     this.scene(`<div class="dual-show" id="dualShow"><div class="ds-bg"></div><div class="ds-art"></div>
@@ -399,10 +399,11 @@ Object.assign(UI, {
     $('#dsSkip').onclick = () => { DualShow.skip(); sync({ skip: true }); };
     $('#dsFast').textContent = `加速 ×${this.daoSpeed}`;
     await DualShow.play(o.room, o.intensity, this.daoSpeed, o.style);
+    Audio2.setMood('sect');   // 演出結束就切回洞府曲：結算彈窗點背景關掉時不會走到 this.dao()，不能讓雙修曲殘留
     const res = Dao.dualResult(o.room, o.intensity, o.guest);
     $('#app').classList.remove('gacha-show'); requestAnimationFrame(() => FX.resize());
     if (res.err) { this.toast(res.err, '#ff9a9a'); this.dao(); return; }
-    Audio2.play('up'); this.hud();
+    Audio2.play('reward_get'); this.hud();
     this.modal('雙修圓滿', `<div class="list">
       <div class="li">${ico('exp')}<div><h4>修為 +${U.fmt(res.exp)}</h4><p>${R.name}・雙修倍率 ×${DAO.dualMult(Dao.lv()).toFixed(2)}${res.ratio < 1 ? `・今日第 ${res.nth} 次，獎勵 ${Math.round(res.ratio * 100)}%` : ''}</p></div><span></span></div>
       ${res.cost ? `<div class="li">${ico('stone')}<div><h4>靈氣消耗 ${stoneAmt(res.cost, '−')}</h4></div><span></span></div>` : ''}
@@ -465,5 +466,5 @@ DualShow.on((e) => {
   }
   $('#dsStage').textContent = e.stageName; $('#dsStep').textContent = `${e.index + 1} / ${DAO.stages.length}`;
   const tx = $('#dsText'); tx.textContent = dualText(e.stage, e.intensity); tx.classList.remove('in'); void tx.offsetWidth; tx.classList.add('in');
-  if (e.stage === 'climax') { FX.flash = 0.6; FX.burst(FX.w / 2, FX.h * 0.45, '#ffd76a', 40, 260, 3, 1.2); Audio2.play('gong'); }
+  if (e.stage === 'climax') { FX.flash = 0.6; FX.burst(FX.w / 2, FX.h * 0.45, '#ffd76a', 40, 260, 3, 1.2); Audio2.duck(); Audio2.play('gong'); }
 });

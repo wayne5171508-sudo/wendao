@@ -375,17 +375,17 @@ const UI = {
       document.querySelectorAll('[data-r]').forEach((x) => (x.disabled = true));
       // 煉丹：火勢變旺、爐身震動 → 成丹（成功圖、丹藥升起、金光）或炸爐（失敗圖、黑煙）
       const furn = $('#furn'), fr = furn.getBoundingClientRect(), s0 = $('#scene').getBoundingClientRect(), mx = fr.left - s0.left + fr.width / 2, my = fr.top - s0.top + fr.height * 0.42;
-      furn.classList.add('brewing'); Aura.set('brew'); Audio2.play('craft');   // 音效：爐火
+      furn.classList.add('brewing'); Aura.set('brew'); Audio2.play('alch_fire');   // 音效：爐火
       FX.converge(mx, my, 'rgba(255,180,90,0.9)', 30, 200, r.time * 0.4);
       await U.wait(r.time * 400);
       const ok = S.craft(r);
       furn.classList.remove('brewing'); furn.classList.add(ok ? 'done-ok' : 'done-fail'); Aura.set(ok ? 'ok' : 'fail');
       let stay = 1700;
       if (ok) {
-        Audio2.play('up'); FX.burst(mx, my - 40, '#ffe7a0', 40, 260, 3, 1.1); FX.flash = 0.35;
+        Audio2.play('enhance_ok'); FX.burst(mx, my - 40, '#ffe7a0', 40, 260, 3, 1.1); FX.flash = 0.35;
         stay = this.pillShow(r.out, 1);
       } else {
-        Audio2.play('fail'); FX.shake($('#scene'), 8);   // 音效：炸爐
+        Audio2.play('craft_fail'); FX.shake($('#scene'), 8);   // 音效：炸爐
         this.toast('爐火失控，靈草化為飛灰', '#ff9a9a');
       }
       this.hud();
@@ -427,7 +427,7 @@ const UI = {
     this.controls(`<div class="sec-title">功法</div><p class="note">${mIco('scroll')}功法殘卷 ${S.d.inv.scroll || 0}　${stoneAmt(S.d.inv.stone || 0)}</p><div class="list">${rows}</div>`);
     document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => {
       const A = ARTS.find((x) => x.id === b.dataset.a), learn = S.artLv(A.id) === 0;
-      if (S.upArt(A)) { Audio2.play('up'); FX.array(FX.w / 2, FX.h * 0.92, 120, 'rgba(255,231,160,0.8)', 1.2); this.toast(learn ? `參悟「${A.name}」` : `${A.name}精進至第 ${S.artLv(A.id)} 層`, '#ffe7a0'); this.arts(); this.hud(); }
+      if (S.upArt(A)) { Audio2.play('enhance_ok'); FX.array(FX.w / 2, FX.h * 0.92, 120, 'rgba(255,231,160,0.8)', 1.2); this.toast(learn ? `參悟「${A.name}」` : `${A.name}精進至第 ${S.artLv(A.id)} 層`, '#ffe7a0'); this.arts(); this.hud(); }
     }));
   },
 
@@ -451,12 +451,12 @@ const UI = {
     this.controls(`<div class="sec-title">法寶</div><div class="tabs">${tabs}</div>${body}`);
     document.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { Audio2.play('page'); this.gear(b.dataset.g); }));
     document.querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => this.wDetail(b.dataset.w)));
-    document.querySelectorAll('[data-buy]').forEach((b) => (b.onclick = () => { const it = SHOP[+b.dataset.buy]; if (S.buy(it)) { Audio2.play('pickup'); if (it.w) this.wShow(it.w, '購得'); else this.toast(`購得${ITEMS[it.item].name} ×${it.n}`, '#ffe7a0'); this.gear(); this.hud(); } }));
+    document.querySelectorAll('[data-buy]').forEach((b) => (b.onclick = () => { const it = SHOP[+b.dataset.buy]; if (S.buy(it)) { Audio2.play('buy'); if (it.w) this.wShow(it.w, '購得'); else this.toast(`購得${ITEMS[it.item].name} ×${it.n}`, '#ffe7a0'); this.gear(); this.hud(); } }));
     document.querySelectorAll('[data-fg]').forEach((b) => (b.onclick = () => this.doForge(FORGE[+b.dataset.fg])));
-    const sw = $('#wSwap'); if (sw) sw.onclick = () => { S.wSwap(); Audio2.play('pickup'); this.toast(`主手換為${WEAPONS.find((w) => w.id === S.d.wslot[0]).name}`, WTIERS[S.wTop().tier].color); this.gear(); this.hud(); };
+    const sw = $('#wSwap'); if (sw) sw.onclick = () => { S.wSwap(); Audio2.play('equip'); this.toast(`主手換為${WEAPONS.find((w) => w.id === S.d.wslot[0]).name}`, WTIERS[S.wTop().tier].color); this.gear(); this.hud(); };
     document.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => {
       const q = QUESTS.find((x) => x.id === b.dataset.q), notes = S.claim(q); if (!notes) return;
-      Audio2.play('up'); notes.forEach((n) => this.toast(n));
+      Audio2.play('reward_get'); notes.forEach((n) => this.toast(n));
       if (q.reward.w && !notes.length) this.wShow(q.reward.w, '任務獎勵'); else this.toast(`領取「${q.name}」獎勵`, '#ffe7a0');
       this.gear(); this.hud();
     }));
@@ -528,11 +528,11 @@ const UI = {
   async doForge(f) {
     const w = WEAPONS.find((x) => x.id === f.w);
     document.querySelectorAll('[data-fg]').forEach((x) => (x.disabled = true));
-    Audio2.play('craft'); FX.converge(FX.w / 2, FX.h * 0.5, hexA(WTIERS[w.tier].color, 0.9), 34, 240, 1.2);
+    Audio2.play('forge_start'); FX.converge(FX.w / 2, FX.h * 0.5, hexA(WTIERS[w.tier].color, 0.9), 34, 240, 1.2);
     await U.wait(1300);
     const ok = S.forge(f);
-    if (ok) { Audio2.play('gong'); FX.burst(FX.w / 2, FX.h * 0.5, WTIERS[w.tier].color, 50, 300, 3, 1.2); this.wShow(w.id, '煉成'); }
-    else { Audio2.play('fail'); FX.burst(FX.w / 2, FX.h * 0.5, 'rgba(120,120,130,0.8)', 30, 200, 4, 1); this.toast('爐溫失衡，兵胚崩裂', '#ff9a9a'); }
+    if (ok) { Audio2.play('forge_ok'); FX.burst(FX.w / 2, FX.h * 0.5, WTIERS[w.tier].color, 50, 300, 3, 1.2); this.wShow(w.id, '煉成'); }
+    else { Audio2.play('craft_fail'); FX.burst(FX.w / 2, FX.h * 0.5, 'rgba(120,120,130,0.8)', 30, 200, 4, 1); this.toast('爐溫失衡，兵胚崩裂', '#ff9a9a'); }
     this.gear(); this.hud();
   },
   // 得到兵器的展示卷軸
@@ -561,11 +561,11 @@ const UI = {
         ${maxed ? (brk ? `<div class="li">${gIco('ui', 'breakthrough', '', T.color)}<div><h4>突破<em>強化上限 +10、屬性 +25%</em></h4><div>${brkMats}</div></div><button class="seal sm" id="wBrk" ${S.wCanBreak(id) ? '' : 'disabled'}>突破</button></div>` : '<p class="note" style="text-align:center">已臻圓滿。</p>')
           : `<div class="li">${gIco('ui', 'enhance', '', T.color)}<div><h4>強化<em>成功率 ${rate}%</em></h4><p>每級屬性 +8%。保底 ${Math.min(o.fail, W_PITY)}／${W_PITY}：連敗三次，下次必成。</p><span class="mat ${S.has('stone', cost) ? '' : 'lack'}">${stoneAmt(cost)}</span></div><button class="seal sm" id="wEnh" ${S.has('stone', cost) ? '' : 'disabled'}>強化</button></div>`}
       </div>`, {
-      '#wEnh': () => { const r = S.wEnhance(id); if (!r) return; if (r.ok) { Audio2.play('up'); this.toast(`${w.name}強化至 +${o.lv}${r.pity ? '（保底）' : ''}`, T.color); } else { Audio2.play('fail'); this.toast(`強化失敗（保底 ${Math.min(o.fail, W_PITY)}／${W_PITY}）`, '#ff9a9a'); } this.wDetail(id); this.gear(); this.hud(); },
-      '#wBrk': () => { if (S.wBreak(id)) { Audio2.play('gong'); FX.pillar(FX.w / 2, FX.h, hexA(T.color, 0.5), 90, 2); this.toast(`${w.name}突破・${'一二三'[o.brk - 1]}重`, T.color); this.wDetail(id); this.gear(); this.hud(); } },
-      '[data-eqs]': (el) => { S.wEquip(id, +el.dataset.eqs); Audio2.play('pickup'); this.close(); this.gear(); this.hud(); },
+      '#wEnh': () => { const r = S.wEnhance(id); if (!r) return; if (r.ok) { Audio2.play('enhance_ok'); this.toast(`${w.name}強化至 +${o.lv}${r.pity ? '（保底）' : ''}`, T.color); } else { Audio2.play('craft_fail'); this.toast(`強化失敗（保底 ${Math.min(o.fail, W_PITY)}／${W_PITY}）`, '#ff9a9a'); } this.wDetail(id); this.gear(); this.hud(); },
+      '#wBrk': () => { if (S.wBreak(id)) { Audio2.play('forge_ok'); FX.pillar(FX.w / 2, FX.h, hexA(T.color, 0.5), 90, 2); this.toast(`${w.name}突破・${'一二三'[o.brk - 1]}重`, T.color); this.wDetail(id); this.gear(); this.hud(); } },
+      '[data-eqs]': (el) => { S.wEquip(id, +el.dataset.eqs); Audio2.play('equip'); this.close(); this.gear(); this.hud(); },
       '[data-un]': (el) => { S.wUnequip(+el.dataset.un); this.close(); this.gear(); this.hud(); },
-      '#fEq': () => { S.fEquip(id); Audio2.play('pickup'); this.toast(`${w.name}佩於法寶欄`, T.color); this.close(); this.gear(); this.hud(); },
+      '#fEq': () => { S.fEquip(id); Audio2.play('equip'); this.toast(`${w.name}佩於法寶欄`, T.color); this.close(); this.gear(); this.hud(); },
       '#fUn': () => { S.fUnequip(); this.close(); this.gear(); this.hud(); },
     });
     wCaseFx();
@@ -751,7 +751,7 @@ const UI = {
           Object.assign(d, old); d.inv.stone += c; Char.apply(); S.save(); this.hud();
           el.disabled = false; $('#nmErr').textContent = `${r}，名字已還原`; this.toast(`更名失敗：${r}`, '#ff9a9a'); return;
         }
-        S.save(); this.hud(); this.redraw(); Audio2.play('pickup'); this.toast(`已更名為 ${escHtml(n)}`, '#ff9ec4'); this.settings();
+        S.save(); this.hud(); this.redraw(); Audio2.play('buy'); this.toast(`已更名為 ${escHtml(n)}`, '#ff9ec4'); this.settings();
       },
     });
     const i = $('#nmIn'); if (i) { i.focus(); i.onkeydown = (e) => { if (e.key === 'Enter') $('#nmOk').click(); };
