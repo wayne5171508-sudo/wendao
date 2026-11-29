@@ -42,6 +42,6 @@ const MINE_MONS = {
   mine_boss: { name: '靈脈守礦獸', el: 'earth', hp: 26000, atk: 420, def: 40, cd: 3, img: 'assets/mon/mine_boss.webp', boss: true,
     heavy: { every: 3, mult: 1.6, name: '礦石崩落' } },
 };
-const MINE_STAGE = { id: 'mine', mine: true, name: '靈石礦脈', cost: MINE_CFG.cost, k: 1,
+const MINE_STAGE = { id: 'mine', mine: true, name: '靈石礦脈', cost: MINE_CFG.cost, k: 1, bgm: 'pz_mine',   // 礦脈戰鬥曲 bgm_mine（循環）
   waves: [['mine_ling', 'mine_ling'], ['mine_kui', 'mine_ling'], ['mine_boss']],
   tip: '礦脈守衛皮厚但出手不重，多連消、打大 Combo 最快', bg: ['assets/bg/pz_mine1.webp', 'assets/bg/pz_mine2.webp', 'assets/bg/pz_mine3.webp'] };   // 前段木架坑道 → 中段藍水晶深洞 → 首領金色晶礦廳

@@ -90,7 +90,7 @@ const Bonus = {
   cleared() {
     const now = Date.now(), d = this.d, t = this.dayNo(now);
     if (this.back(now) || d.fDay === t) return false;
-    d.fDay = t; d.fEnd = now + FANG_CFG.first.min * 6e4; this.save(); return true;
+    d.fDay = t; d.fEnd = now + FANG_CFG.first.min * 6e4; this.save(); if (typeof Audio2 !== 'undefined') Audio2.play('fang_on'); return true;
   },
   drop(p, n = 1) { let k = 0; for (let i = 0; i < n; i++) if (Math.random() < p) k++; if (k) { this.d.tk += k; this.save(); } return k; },
   useTicket() {
@@ -105,7 +105,7 @@ const Bonus = {
       d.tStart = hi.length ? Math.max(...hi.map((x) => x.end)) : now; d.tAfter = hi.length ? Math.max(...hi.map((x) => x.mult)) : 0;
       d.tEnd = d.tStart + FANG_CFG.ticket.min * 6e4;
     }
-    this.save(); return true;
+    this.save(); if (typeof Audio2 !== 'undefined') Audio2.play('fang_on'); return true;
   },
 
   // ───────── 介面 ─────────
@@ -130,7 +130,7 @@ const Bonus = {
       <div class="list"><div class="li">${gIco('ui', 'fang_tk')}<div><h4>放送券<em>×${d.tk}</em></h4><p>${d.tStart > now ? `<b class="fang-wait">將於 ×${d.tAfter} 結束後生效</b>（共 ${Stage.mmss(d.tEnd - d.tStart)}）<br>` : ''}${F.ticket.min} 分鐘 ×${F.ticket.mult}・時間可疊加・遇更高倍率延後開始</p></div><button class="seal sm" id="fangUse" ${d.tk ? '' : 'disabled'}>使用</button></div></div>
       <p class="note">・每日第一次通關任一關後 ${F.first.min} 分鐘 ×${F.first.mult}<br>・週六、週日全天 ×${F.mult}（離線只算週末時段）<br>・多個放送同時生效取最高，不相乘<br>・算進放送：轉珠通關、首通、掃蕩、離線、歷練、兩種簽到；靈石礦脈放送加成最高 ×${MINE_BONUS_CAP}；星塵兌換、任務不算<br>・保底：當日靈石收入未達 ${U.fmt(F.floor.min)}，隔天登入補發差額（最多 ${U.fmt(F.floor.cap)}）。今日已得 ${U.fmt(d.earn)}</p>
       <div class="row center"><button class="seal ghost" id="fangOk">知道了</button></div>`, {
-      '#fangUse': () => { const r = this.useTicket(); if (r === true) { UI.toast(`放送券生效：${F.ticket.min} 分鐘靈石 ×${F.ticket.mult}`, '#ffe7a0'); this.hud(); this.panel(); } else UI.toast(r, '#ff9a9a'); },
+      '#fangUse': () => { const r = this.useTicket(); if (r === true) { UI.toast(`放送券生效：${F.ticket.min} 分鐘靈石 ×${F.ticket.mult}`, '#ffe7a0'); this.hud(); this.panel(); } else { Audio2.play('ui_error'); UI.toast(r, '#ff9a9a'); } },
       '#fangOk': () => UI.close(),
     });
   },
@@ -152,8 +152,9 @@ const Mine = {
     return U.clamp(K.base * Math.pow(K.step, lv - K.ref) * Math.pow(team, K.team || 0), K.min, K.max);
   },
   play() {
-    if (!this.open()) return Stage.toast('通過青冥宗三場試劍後開放'), false;
-    if (!this.left()) return Stage.toast('今日礦脈次數已用完，明天再來'), false;
+    const err = (m) => { if (typeof Audio2 !== 'undefined') Audio2.play('ui_error'); Stage.toast(m); return false; };
+    if (!this.open()) return err('通過青冥宗三場試劍後開放');
+    if (!this.left()) return err('今日礦脈次數已用完，明天再來');
     if (!Stage.spend(this.st.cost)) { Stage.noSta(this.st.cost); return false; }
     this.st.k = this.kFor(S.d.lv); Stage.hideMap(); Puzzle.open({ stage: this.st }); return true;
   },
@@ -167,6 +168,7 @@ const Mine = {
   },
   detail() {
     if (!this.open()) { Stage.toast('通過青冥宗三場試劍後開放'); return; }
+    if (typeof Audio2 !== 'undefined' && Audio2.tracks.pz_mine) Audio2.loadTrack('pz_mine');   // 看說明時先載礦脈曲
     const st = this.st, n = this.today(), first = !Bonus.d.mFirst;
     const mons = st.waves.map((w, i) => `<li><em>${i === st.waves.length - 1 ? '首領' : `第 ${i + 1} 波`}</em>${w.map((m) => { const M = PZ_MONS[m]; return `<span style="--c:${PZ_EL[M.el].c}">${pzElI(M.el, 'pz-el')}${M.name}</span>`; }).join('')}</li>`).join('');
     Stage.panel(`<h3>${st.name}</h3><ul class="pzm-waves">${mons}</ul><p class="c pzm-tip">${st.tip}</p>
@@ -261,7 +263,7 @@ const GachaCap = {
   // 舊機緣（法寶池、功法池共用一個上限）
   const draw0 = S.draw.bind(S), uiDraw0 = UI.draw.bind(UI), uiPull0 = UI.pull.bind(UI);
   S.draw = (pool, n) => { if (GachaCap.why('old', n)) return null; const r = draw0(pool, n); if (r) GachaCap.add('old', n); return r; };
-  UI.pull = (n) => { const w = GachaCap.why('old', n); if (w) { UI.toast(w, '#ff9a9a'); return; } return uiPull0(n); };
+  UI.pull = (n) => { const w = GachaCap.why('old', n); if (w) { Audio2.play('ui_error'); UI.toast(w, '#ff9a9a'); return; } return uiPull0(n); };
   UI.draw = (pool) => {
     uiDraw0(pool);
     [['#g1', 1], ['#g10', 10]].forEach(([s, n]) => { const b = document.querySelector(s); if (b) b.disabled = !!GachaCap.why('old', n); });

@@ -594,7 +594,7 @@ const UI = {
       <div class="li">${gIco('ui', 'sign', t.sign ? 'dim' : '')}<div><h4>每日簽到</h4><p>${stoneAmt(G.sign(d.lv), '+')}（隨境界提高）</p></div><button class="seal sm ${t.sign ? 'ghost' : ''}" id="gSign" ${t.sign ? 'disabled' : ''}>${t.sign ? '已簽' : '簽到'}</button></div>
       <p class="note">機緣只消耗遊戲內靈石，靈石來自修煉、歷練、簽到與任務，沒有任何真實付費。</p>`);
     document.querySelectorAll('[data-gp]').forEach((b) => (b.onclick = () => { Audio2.play('page'); this.draw(b.dataset.gp); }));
-    $('#gSign').onclick = () => { const n = S.sign(); if (n) { Audio2.play('pickup'); this.toast(`簽到成功，靈石 +${n}`, '#9fe8d8'); this.draw(); this.hud(); } };
+    $('#gSign').onclick = () => { const n = S.sign(); if (n) { Audio2.play('daily_get'); this.toast(`簽到成功，靈石 +${n}`, '#9fe8d8'); this.draw(); this.hud(); } };
     $('#g1').onclick = () => this.pull(1);
     $('#g10').onclick = () => this.pull(10);
   },
@@ -603,7 +603,7 @@ const UI = {
     const pool = this.gpool, free = n === 1 && !S.today().free, cost = S.drawCost(n);
     this._pulling = true; document.querySelectorAll('#g1,#g10').forEach((b) => (b.disabled = true));
     const res = S.draw(pool, n);
-    if (!res) { this._pulling = false; document.querySelectorAll('#g1,#g10').forEach((b) => (b.disabled = false)); this.toast(`靈石不足：需要靈石 ${U.fmt(cost)}，現有靈石 ${U.fmt(S.d.inv.stone || 0)}`, '#ff9a9a'); return; }
+    if (!res) { this._pulling = false; document.querySelectorAll('#g1,#g10').forEach((b) => (b.disabled = false)); Audio2.play('ui_error'); this.toast(`靈石不足：需要靈石 ${U.fmt(cost)}，現有靈石 ${U.fmt(S.d.inv.stone || 0)}`, '#ff9a9a'); return; }
     this.hud();
     if (!free) this.toast(`扣除靈石 −${U.fmt(cost)}`, '#9fe8d8');
     $('#controls').classList.add('busy'); $('#ctrlContent').style.pointerEvents = 'none'; $('#nav').style.pointerEvents = 'none';

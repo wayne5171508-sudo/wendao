@@ -99,7 +99,8 @@ const Puzzle = {
     if (this.stage.id === '1-1' && S.d.pz && !S.d.pz.tut) setTimeout(() => this.on && this.tutorial(), 900);
   },
   // 首領關用自己的曲子（關卡設定 bgm，且音檔有列在清單）；缺檔或一般關用轉珠戰鬥曲
-  bgmKey() { const k = this.stage.bgm; return k && typeof BGM_SRC !== 'undefined' && BGM_SRC[k] && ASSET_LIST.includes(BGM_SRC[k]) ? k : 'pz_battle'; },
+  // 王關（各章最後一關）沒指定曲目時也用首領曲；礦脈用自己的 bgm
+  bgmKey() { const st = this.stage, L = st.ch && st.ch.stages && st.ch.stages[st.ch.stages.length - 1], k = st.bgm || (!st.mine && L && L.id === st.id ? 'pz_boss' : null); return k && typeof BGM_SRC !== 'undefined' && BGM_SRC[k] && ASSET_LIST.includes(BGM_SRC[k]) ? k : 'pz_battle'; },
   // 新手教學：第一次進 1-1 時 4 步高亮提示，可跳過，看完或跳過都只出現一次
   tutorial(i = 0) {
     const T = [
@@ -169,7 +170,8 @@ const Puzzle = {
     box.querySelectorAll('.pz-foe').forEach((el) => (el.onclick = () => this.pickTarget(+el.dataset.f)));
     this.root.querySelector('#pzWave').textContent = `第 ${i + 1} / ${st.waves.length} 波${last ? '・首領' : ''}`;
     this.hud();
-    if (last && this.foes.some((f) => f.boss)) { this.banner(this.foes.find((f) => f.boss).name, '首領現身'); if (typeof Audio2 !== 'undefined') Audio2.play('roar'); }
+    if (last && st.bossBgm && this.foes.some((f) => f.boss) && typeof Audio2 !== 'undefined') Audio2.bgm('pz_boss');   // 1-4、1-8、1-9：進首領波就切首領曲（已在播則略過）
+    if (last && this.foes.some((f) => f.boss)) { this.banner(this.foes.find((f) => f.boss).name, '首領現身'); }   // 1129：轉珠首領不播合成 roar（王關全程 bgm_pz_boss）
     else if (i) this.banner(`第 ${i + 1} 波`, '');
   },
   alive() { return this.foes.filter((f) => f.hp > 0); },
@@ -577,7 +579,7 @@ const Puzzle = {
     }
     this.execNow();
     if (R.heal) this.heal(R.heal);
-    if (total && this.buff.leech) { await this.sleep(200); this.heal(Math.round(total * this.buff.leech)); }
+    if (total && this.buff.leech) { await this.sleep(200); this.heal(Math.round(total * this.buff.leech)); this.sfx('pz_leech'); }
     if (total) {
       await this.sleep(250); this.totalDmg(total, R);
       await this.sleep(1350);                                  // 總傷害（滾動約 0.5 秒＋停留約 0.8 秒）播完才換相，兩者不重疊
@@ -597,7 +599,8 @@ const Puzzle = {
       el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
       if (f.hp <= 0) el.classList.add('dead');
     }
-    if (!this._atkSfx) this.sfx('pz_hit', { heavy: rel > 1 });
+    this.sfx(this.stage.mine ? 'mine_stone' : 'pz_hit', { heavy: rel > 1 });   // 命中音（有檔時與屬性攻擊音並存，minGap 節流）
+    if (f.hp <= 0 && !f._deathSfx) { f._deathSfx = true; this.sfx('monster_death'); }
     this.hud();
   },
   heal(n) {
@@ -614,7 +617,7 @@ const Puzzle = {
     if (ph.el) f.el = ph.el; f.dr = ph.dr || 0; f.leech = ph.leech || 0; f.atk = Math.round(f.atk0 * (ph.atk || 1));
     if (ph.cd) f.cd = Math.min(f.cd, ph.cd);
     if (ph.banner) this.banner(ph.banner[0], ph.banner[1]);
-    if (typeof Audio2 !== 'undefined') Audio2.play('roar');
+    if (f.boss && (this.stage.bossBgm || this.bgmKey() === 'pz_boss') && typeof Audio2 !== 'undefined') Audio2.bgm('pz_boss');   // 首領曲關卡換相時確保在播首領曲（同曲略過、不重播）；其他關卡換相不換曲，也不播合成 roar
     const el = this.foeEl(f);
     if (el) { el.classList.toggle('warded', f.dr > 0); el.classList.toggle('enrage', np === P.length - 1 && np > 0 && !!(ph.atk || ph.leech)); }
     if (f.boss) { const bgs = this.stage.ch.bg; this.root.querySelector('.pz-top').style.backgroundImage = `url(${bgs[Math.min(bgs.length - 1, np)] || bgs[0]})`; }
@@ -639,9 +642,9 @@ const Puzzle = {
       this.hp = Math.max(0, this.hp - dmg);
       this.float((heavy ? H.name + ' ' : '-') + U.fmt(dmg), '#ff6a6a', 'team', heavy);
       this.root.classList.remove('hurt'); void this.root.offsetWidth; this.root.classList.add('hurt');
-      this.sfx('pz_hurt');
+      this.sfx(heavy && this.stage.mine ? 'mine_rockfall' : 'pz_hurt');
       this.vib(heavy ? [40, 40, 60] : 30);
-      if (f.leech) { const lh = Math.round(dmg * f.leech); f.hp = Math.min(f.max, f.hp + lh); this.float('吸血 +' + U.fmt(lh), '#ff6a7a', 'boss'); }
+      if (f.leech) { const lh = Math.round(dmg * f.leech); f.hp = Math.min(f.max, f.hp + lh); this.float('吸血 +' + U.fmt(lh), '#ff6a7a', 'boss'); this.sfx('pz_leech'); }
       f.cd = this.foeCd(f);
       this.hud();
       await this.sleep(act.length > 1 ? 380 : 450);
@@ -856,12 +859,12 @@ const Puzzle = {
     this.endPanel('<h3>撤退</h3><p class="c">撤退視同失敗，進場體力不退還</p>', [['撤退', () => this.close()], ['繼續', () => this.endClose()]]);
   },
   // 戰鬥結束：首領曲淡出、換回一般轉珠戰鬥曲（離開時 close 再切回地圖音樂）
-  endBgm() { if (typeof Audio2 !== 'undefined' && this.bgmKey() !== 'pz_battle') Audio2.bgm('pz_battle'); },
+  endBgm() { if (typeof Audio2 !== 'undefined' && Audio2.cur !== 'pz_battle') Audio2.bgm('pz_battle'); },   // 看目前在播的曲（首領換相、礦脈也要切回）
   result() { return { turns: this.turn, maxCombo: this.maxCombo, hpRatio: this.hp / this.hpMax }; },
   win() {
     if (this.state === 'end') return;
     this.state = 'end'; this.endBgm();
-    if (typeof Audio2 !== 'undefined') Audio2.play('boom');
+    this.sfx('pz_win');
     const st = this.stage, r = this.result(), W = Stage.onWin(st.id, r);
     const stars = st.stars.map((c, i) => `<li class="${W.all & (1 << i) ? 'on' : ''}${W.newStars & (1 << i) ? ' pzm-new' : ''}"><i>★</i>${Stage.starText(c)}</li>`).join('');
     const i = PZ_STAGES.indexOf(st), next = st.mine ? null : PZ_STAGES[i + 1];   // 靈石礦脈不在章節裡，沒有下一關
@@ -881,10 +884,10 @@ const Puzzle = {
     this.endPanel(`<div class="pz-chap"><b>第${num}章 完成</b><small>${C.name.split('・').pop()}</small></div>
       <p class="c pz-chap-st">★ ${stars} / ${ids.length * 3}</p>
       <p class="c">本章獎勵合計 ${Stage.rwText(rw)}</p>`, [['繼續', then, 'go']]);
-    if (typeof Audio2 !== 'undefined') Audio2.play('pickup');
+    this.sfx('reward_get');
   },
   lose() {
-    this.state = 'end'; this.endBgm(); this.sfx('fail');   // 戰敗音效：先用合成 'fail'
+    this.state = 'end'; this.endBgm(); this.sfx('pz_lose');
     const st = this.stage, back = Stage.refund(st), alive = this.alive(), left = alive.reduce((a, f) => a + f.hp, 0), max = this.foes.reduce((a, f) => a + f.max, 0);
     this.endPanel(`<h3 class="pz-res lose">道消身殞</h3><p class="c">撐了 ${this.turn} 回合・<span class="nw">第 ${this.wave + 1} / ${st.waves.length} 波</span>・敵方剩 ${Math.round((100 * left) / Math.max(1, max))}%</p><p class="c note">${back ? `退還 ${back} 體力` : '進場體力不退還'}</p>`,
       [[`重試（${st.cost}）`, () => this.again(), 'go'], ['返回地圖', () => this.close()]]);

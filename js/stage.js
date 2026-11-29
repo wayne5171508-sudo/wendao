@@ -171,7 +171,7 @@ const Stage = {
       return `<li class="${got ? 'got' : d === i.day ? 'now' : ''}"><small>第 ${d} 天</small><b>券 ×${DAILY_CFG.ticket}</b>${d === C ? `<b class="pzd-bonus">靈石 ${B}</b>` : ''}${got ? '<i>已領</i>' : ''}</li>`; }).join('');
     const note = i.back ? '手機日期早於上次簽到，請確認時間設定' : i.can ? `今天是連續第 ${i.streak} 天` : `已連續簽到 ${i.streak} 天，明天再來`;
     this.panel(`<h3>每日簽到</h3><ol class="pzd-days">${days}</ol><p class="c">${note}</p><p class="c note">每天送仙緣券 ${DAILY_CFG.ticket} 張；連續第 ${C} 天加送靈石 ${B}；斷簽從第 1 天重算（台北時間換日）</p>`,
-      i.can ? [['領取', () => { const r = this.dailyClaim(); if (!r) return this.closePanel(); this.toast(`仙緣券 +${r.ticket}${r.stone ? `、靈石 +${r.stone}` : ''}`); this.renderMap(); this.dailyPanel(); }], ['稍後', () => this.closePanel()]]
+      i.can ? [['領取', () => { const r = this.dailyClaim(); if (!r) return this.closePanel(); if (typeof Audio2 !== 'undefined') Audio2.play('daily_get'); this.toast(`仙緣券 +${r.ticket}${r.stone ? `、靈石 +${r.stone}` : ''}`); this.renderMap(); this.dailyPanel(); }], ['稍後', () => this.closePanel()]]
         : [['知道了', () => this.closePanel()]]);
   },
 
@@ -200,6 +200,7 @@ const Stage = {
   // 轉珠素材：第一次進轉珠地圖才在背景下載（音檔交給 Audio2 自己載）；之後由離線快取提供
   preloadPz() {
     if (typeof Audio2 !== 'undefined') Audio2.loadLazy();   // 抽卡音效
+    if (typeof Audio2 !== 'undefined' && Audio2.tracks.pz_boss) Audio2.loadTrack('pz_boss');   // 首領曲：進地圖就先下載（只載一次），進首領波或換相時不會空白
     if (this._pre || typeof PZ_ASSET === 'undefined') return; this._pre = true;
     ASSET_LIST.filter((s) => PZ_ASSET.test(s) && !s.endsWith('.mp3')).forEach((s, i) => setTimeout(() => { const im = new Image(); im.src = s; }, i * 60));
   },
@@ -264,6 +265,7 @@ const Stage = {
   },
   closePanel() { const el = this.el && this.el.querySelector('#pzmPanel'); if (el) el.classList.add('hidden'); },
   noSta(need) {
+    if (typeof Audio2 !== 'undefined') Audio2.play('ui_error');
     const s = this.sta(), w = this.staWait(need), html = `<h3>體力不足</h3><p class="c">需要 ${need} 點，目前 ${s} 點</p><p class="c note">每 ${STA_CFG.regenMin} 分鐘回復 1 點，約 ${this.about(w)}後足夠</p>`;
     if (this.mapOn) this.panel(html, [['知道了', () => this.closePanel()]]);
     return html;
@@ -296,7 +298,7 @@ const Stage = {
   doSweep(id, n) {
     const r = this.sweep(id, n);
     if (!r.ok) { if (r.why === 'sta') this.noSta(r.need); else this.toast(r.why); return; }
-    if (typeof Audio2 !== 'undefined') Audio2.play('pickup');
+    if (typeof Audio2 !== 'undefined') Audio2.play('reward_get');
     this.panel(`<h3>掃蕩完成</h3><p class="c">${stageById(id).name} ×${r.n}${r.n < n ? `（體力或次數只夠 ${r.n} 次）` : ''}</p><p class="c">${this.rwText(r.rw)}${r.rw.ovf ? `<br><small class="note">${this.ovfText(r.rw.ovf)}</small>` : ''}</p><p class="c note">消耗體力 ${r.cost}・剩 ${this.sta()}</p>`,
       [['繼續', () => this.detail(id)], ['關閉', () => this.closePanel()]]);
     this.staHud();

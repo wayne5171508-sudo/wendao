@@ -145,7 +145,7 @@ const Gacha = {
   },
   dust() {
     const g = this.d, E = GACHA_CFG.exchange, all = g.dust;
-    const re = (ok) => { if (ok) { if (typeof Audio2 !== 'undefined') Audio2.play('pickup'); this.render(); this.dust(); } };
+    const re = (ok) => { if (ok) { if (typeof Audio2 !== 'undefined') Audio2.play('reward_get'); this.render(); this.dust(); } };
     this.panel(`<h3>星塵兌換</h3><p class="c">${this.ic('dust')}星塵 <b>${g.dust}</b>　${this.ic('ticket')}仙緣券 <b>${g.ticket}</b></p>
       <p class="c note">角色滿星後再抽到會轉成星塵（R ${GACHA_CFG.dust.R}、SR ${GACHA_CFG.dust.SR}、SSR ${GACHA_CFG.dust.SSR}）</p>`, [
       [`${E.ticket} 星塵 → 仙緣券 1`, () => re(this.exchange('ticket', 1)), 'go', g.dust < E.ticket],
@@ -162,7 +162,8 @@ const Gacha = {
   // ════════ 演出 ════════
   async go(n) {
     const r = this.pull(n);
-    if (r.err) { this.toast(r.err); return; }
+    if (r.err) { if (typeof Audio2 !== 'undefined') Audio2.play('ui_error'); this.toast(r.err); return; }
+    if (n === 10 && typeof Audio2 !== 'undefined') Audio2.play('gacha_ten');   // 十連開抽
     try { await this.show(r.res, n); } catch (e) { console.warn('[抽卡] 演出錯誤', e); } finally { this.busy = false; }
   },
   // 可略過的等待：按「略過」後所有等待立即結束
@@ -195,17 +196,18 @@ const Gacha = {
     if (n === 1) {
       const o = res[0];
       stage.innerHTML = `<div class="ga-one r-${o.rare}"><div class="ga-fx"></div>${this.face(o, true)}</div><p class="ga-note">${this.note(o)}</p>`;
-      if (A) { if (A.has('gacha_draw')) A.play('gacha_draw'); else if (top < 2) A.reveal(top + 1); }   // 翻卡音
+      if (A) { if (A.has('gacha_draw')) A.play('gacha_draw'); else if (top < 2) A.reveal(top + 1); if (o.rare === 'SR') A.play('gacha_sr'); if (o.k === 'up') setTimeout(() => A.play('star_up'), 500); }   // 翻卡音；SR 加 gacha_sr、升星加 star_up
     } else {
       stage.innerHTML = `<div class="ga-ten">${res.map((o) => `<div class="ga-flip r-${o.rare}"><div class="ga-back"></div>${this.face(o)}</div>`).join('')}</div>`;
       const cards = stage.querySelectorAll('.ga-flip');
       for (let i = 0; i < cards.length; i++) {
         cards[i].classList.add('on');
-        if (!this.skip && A) A.play(A.has('gacha_draw') ? 'gacha_draw' : res[i].rare === 'R' ? 'cast' : 'divine');
+        if (!this.skip && A) A.play(res[i].rare === 'SR' && A.has('gacha_sr') ? 'gacha_sr' : A.has('gacha_draw') ? 'gacha_draw' : res[i].rare === 'R' ? 'cast' : 'divine');
         await this.wait(GACHA_CFG.flipGap * (res[i].rare === 'R' ? 1 : 2.5));
       }
       cards.forEach((c) => c.classList.add('on'));
       const nw = res.filter((o) => o.k === 'new').length, up = res.filter((o) => o.k === 'up').length, du = res.filter((o) => o.k === 'dust').reduce((a, o) => a + o.n, 0);
+      if (up && A) A.play('star_up');   // 十連有升星
       stage.insertAdjacentHTML('beforeend', `<p class="ga-note">${[nw && `新角色 ${nw}`, up && `升星 ${up}`, du && `星塵 +${du}`].filter(Boolean).join('・')}</p>`);
     }
     // 結果按鈕：編入隊伍放最佳（稀有度高、新角色優先）
