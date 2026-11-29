@@ -27,7 +27,6 @@ const ASSET_LIST = [
   'assets/audio/pz_hit_foe.mp3',
   'assets/audio/pz_leech.mp3',
   'assets/audio/pz_lose.mp3',
-  'assets/audio/pz_pick.mp3',
   'assets/audio/pz_win.mp3',
   'assets/audio/reward_get.mp3',
   'assets/audio/shentong_get.mp3',

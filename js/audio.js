@@ -53,7 +53,6 @@ const PZ_SFX_FILES = {
   atk_light: { file: 'atk_light', vol: 0.4 }, atk_dark: { file: 'atk_dark', vol: 0.4 },
   gacha_draw: { file: 'gacha_draw', vol: 0.4 }, gacha_ssr_pre: { file: 'gacha_ssr_pre', vol: 0.4 }, gacha_ssr: { file: 'gacha_ssr', vol: 0.4 },
   // 1129 音效（vol 依實測響度對齊 -17.7 LUFS 的轉場音：0.4 ×10^((−17.7 − 該檔 LUFS) ÷ 20)；命中類每回合響多次再壓低）
-  pz_pick: { file: 'pz_pick', vol: 0.8, max: 1 },                     // 拿起珠子
   pz_hit: { file: 'pz_hit_foe', vol: 0.11, minGap: 0.08, max: 1 },   // 攻擊命中敵人（事件名沿用 pz_hit）
   mine_stone: { file: 'mine_stone', vol: 0.18, minGap: 0.08, max: 1 },   // 礦脈命中礦石怪（取代 pz_hit）
   monster_death: { file: 'monster_death', vol: 0.44, max: 2 },       // 怪物倒下
@@ -97,6 +96,8 @@ const Audio2 = {
 
   // 第一次點擊畫面時呼叫（瀏覽器自動播放限制）
   unlock() {
+    // iPhone：音訊工作階段設成 ambient＝跟著實體靜音鍵、不打斷其他 App 的音樂（Safari 16.4+ 才有 navigator.audioSession；不支援就略過）
+    if (!this._sess) { this._sess = true; try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {} }
     // iOS：切背景、鎖屏、來電後是 suspended 或 interrupted，而且只有 touchend／click 當下 resume 才有效；
     //   背景音樂 <audio> 在部分 iOS 不經過 AudioContext，所以會出現「只有背景音樂、音效全無」。每次點擊都檢查並喚醒，順便播一個無聲緩衝完成解鎖
     if (this.ctx) { if (this.ctx.state !== 'running' && !document.hidden) { this.ctx.resume().catch(() => {}); this.kick(); } return; }
