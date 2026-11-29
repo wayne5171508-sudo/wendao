@@ -268,7 +268,7 @@ const Story = {
   strike(x, cy, headY, power, last, shield, crack, grade) {
     const sc = $('#sceneContent'), w = last ? 2.3 : 0.75 + power * 0.6;
     const tmp = document.createElement('div');
-    tmp.innerHTML = `<img class="bt-bolt" src="assets/fx/thunder_bolt.webp" alt="" style="left:${x}px;height:${last ? cy + 60 : headY + 60}px;--w:${w};--b:${1 + power * 0.5 + (last ? 0.4 : 0)}"><img class="bt-impact" src="assets/fx/thunder_impact.webp" alt="" style="left:${x}px;top:${cy + 40}px;--s:${last ? 1.6 : 0.8 + power * 0.5}">`;
+    tmp.innerHTML = `<img class="bt-bolt" src="assets/fx/thunder_bolt_alpha.webp" alt="" style="left:${x}px;height:${last ? cy + 60 : headY + 60}px;--w:${w};--b:${1 + power * 0.5 + (last ? 0.4 : 0)}"><img class="bt-impact" src="assets/fx/thunder_impact_alpha.webp" alt="" style="left:${x}px;top:${cy + 40}px;--s:${last ? 1.6 : 0.8 + power * 0.5}">`;
     const els = [...tmp.children]; els.forEach((e) => sc.appendChild(e));
     setTimeout(() => els.forEach((e) => e.remove()), last ? 1300 : 700);
     $('#scene').classList.remove('bt-hit'); void $('#scene').offsetWidth; $('#scene').classList.add('bt-hit');
@@ -300,13 +300,14 @@ const Story = {
     const sc = $('#sceneContent'), stage = sc.querySelector('.hero-stage'), r = stage.getBoundingClientRect(), s0 = $('#scene').getBoundingClientRect();
     const footX = r.left - s0.left + r.width / 2, footY = r.bottom - s0.top - r.height * 0.06, cy = footY - r.height * 0.45;
     const fxp = Char.cur().faxiang, faxiang = fxp && typeof ASSET_LIST !== 'undefined' && ASSET_LIST.includes(fxp) ? fxp : null;   // 該角色的法相圖；沒有就不顯示（不借用別人的）
-    sc.insertAdjacentHTML('afterbegin', '<i class="bt-dark"></i><div class="bt-cloud"><img src="assets/fx/thunder_cloud.webp" alt=""><i class="bt-core"></i></div>' + (faxiang ? `<img class="bt-faxiang" src="${faxiang}" alt="">` : ''));
+    sc.insertAdjacentHTML('afterbegin', '<i class="bt-dark"></i><div class="bt-cloud"><img src="assets/fx/thunder_cloud_alpha.webp" alt=""><i class="bt-core"></i></div>' + (faxiang ? `<img class="bt-faxiang" src="${faxiang}" alt="">` : ''));
     stage.insertAdjacentHTML('beforebegin', `<div class="bt-ring" style="left:${footX}px;top:${footY}px"><img src="assets/fx/ring.webp" alt=""></div>`);
     const ring = sc.querySelector('.bt-ring'), fx = sc.querySelector('.bt-faxiang');
     // 一、蓄力
-    UI.banner('靈氣匯聚', '天地靈氣，盡歸丹田'); Audio2.play('qi');
+    UI.banner('靈氣匯聚', '天地靈氣，盡歸丹田'); const qi = Audio2.play('qi');
     requestAnimationFrame(() => ring.classList.add('on'));
-    for (let i = 0; i < 22; i++) { FX.converge(footX, cy, 'rgba(159,232,255,0.95)', 8, Math.max(FX.w, FX.h) * 0.6, 1.2); await this.wait(90); }
+    for (let i = 0; i < 33; i++) { FX.converge(footX, cy, 'rgba(159,232,255,0.95)', 8, Math.max(FX.w, FX.h) * 0.6, 1.2); await this.wait(90); }
+    if (qi && !qi.done) Audio2.sfxFadeOut(qi, 0.08);   // qi.mp3 約 3 秒最響（蓄力 33×90ms 對齊），雷劫的 roar 前約 0.4 秒淡出、不疊播
     // 二、雷劫
     const bonus = await this.tribulation(major, stage, footX, footY, cy);
     const res = S.breakthrough(use, bonus);

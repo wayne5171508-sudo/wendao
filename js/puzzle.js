@@ -267,7 +267,7 @@ const Puzzle = {
       ['touchcancel', end], ['blur', end], ['touchmove', (e) => this.state === 'drag' && e.preventDefault(), { passive: false }]];
     this._win.forEach(([t, f, o]) => addEventListener(t, f, o));
     this._vis = () => document.hidden && this.finish(); document.addEventListener('visibilitychange', this._vis);
-    this.root.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    this.root.addEventListener('touchmove', (e) => { if (!e.target.closest('#pzEnd')) e.preventDefault(); }, { passive: false });   // 設定面板內不擋：iPhone 的音量拉桿要靠拖曳
     this.root.addEventListener('contextmenu', (e) => e.preventDefault());
     this.loadArt();
   },
