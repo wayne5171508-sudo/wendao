@@ -200,6 +200,7 @@ const Stage = {
   // 轉珠素材：第一次進轉珠地圖才在背景下載（音檔交給 Audio2 自己載）；之後由離線快取提供
   preloadPz() {
     if (typeof Audio2 !== 'undefined') Audio2.loadLazy();   // 抽卡音效
+    if (typeof Audio2 !== 'undefined' && Audio2.tracks.pz_boss) Audio2.loadTrack('pz_boss');   // 首領曲：進地圖就先下載（只載一次），進首領波或換相時不會空白
     if (this._pre || typeof PZ_ASSET === 'undefined') return; this._pre = true;
     ASSET_LIST.filter((s) => PZ_ASSET.test(s) && !s.endsWith('.mp3')).forEach((s, i) => setTimeout(() => { const im = new Image(); im.src = s; }, i * 60));
   },

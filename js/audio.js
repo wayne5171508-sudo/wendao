@@ -125,6 +125,7 @@ const Audio2 = {
     this.startMusic();
     this.preloadSfx();
     const w = this.want; this.cur = null; this.bgm(w);
+    if (typeof Stage !== 'undefined' && Stage.mapOn) this.loadTrack('pz_boss');   // 音訊解鎖前就已在轉珠地圖：解鎖當下補預載首領曲
   },
   kick() { try { const s = this.ctx.createBufferSource(); s.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate); s.connect(this.ctx.destination); s.start(); } catch (e) {} },
   makeTrack(key) {
