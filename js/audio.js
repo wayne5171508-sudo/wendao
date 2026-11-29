@@ -307,7 +307,7 @@ const Audio2 = {
     this.play(b, { when: t0 + r.dur }); return r.dur + 0.03;
   },
   // 音效用（不可叫 fadeOut：那是背景音樂淡出，同名會蓋掉它，舊曲就停不下來）
-  sfxFadeOut(s) { try { s.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.008); s.src.stop(this.ctx.currentTime + 0.04); } catch (e) {} s.done = true; },
+  sfxFadeOut(s, tc = 0.008) { try { s.g.gain.setTargetAtTime(0, this.ctx.currentTime, tc); s.src.stop(this.ctx.currentTime + tc * 5); } catch (e) {} s.done = true; },
   // 停掉某個轉珠音效正在播的音檔（拖曳放開即停）
   stopPz(name) { const pf = PZ_SFX_FILES[name]; if (!pf || !this.ctx) return; Object.keys(this.active).filter((k) => k === pf.file || k.startsWith(pf.file + '_')).forEach((k) => this.active[k].forEach((s) => !s.done && this.sfxFadeOut(s))); },
   // 循環音效（打坐）：on 淡入、off 淡出
