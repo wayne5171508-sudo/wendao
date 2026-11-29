@@ -111,7 +111,7 @@ const Battle = {
     const box = $('#mon'); box.classList.add('hit'); setTimeout(() => box.classList.remove('hit'), 90);
     if (crit) this.hitstop(opts.big ? 110 : 80, opts.big ? 10 : 7);
     else if (opts.big) FX.shake($('#scene'), 10);
-    Audio2.play(crit || opts.big ? 'hitHeavy' : 'hit');
+    Audio2.play(crit || opts.big ? 'hitHeavy' : 'pz_hit');
     if (m.hp <= 0) this.kill();
     return { crit };
   },
@@ -123,7 +123,7 @@ const Battle = {
     FX.ring(p.x, p.y, 'rgba(255,255,255,0.7)', 20, 160, 0.5, 4);
     this.loot.exp += m.exp; this.loot.stone += m.stone;
     FX.text(p.x, p.y, `修為 +${U.fmt(m.exp)}`, '#b8f0c8', 18, 'gain');
-    if (m.boss) { Audio2.play('boom'); FX.shake($('#scene'), 14); }
+    if (m.boss) { Audio2.play('monster_death'); FX.shake($('#scene'), 14); }
     this.wave++; this.pause = 1.0;
     if (this.wave >= this.st.waves.length) { this.pause = 99; setTimeout(() => this.end(true), 1100); }
     else setTimeout(() => { if (this.on) this.spawn(); }, 900);
@@ -396,7 +396,7 @@ const Battle = {
         if (dark) FX.voidSlash(hp.x, hp.y - 80, 140, -0.3); else FX.slash(hp.x, hp.y - 80, 140, -0.3, '#ff4a4a', 0.35); FX.ring(p.x, p.y, dark ? '#9b4dff' : '#ff4a4a', 30, 220, 0.4, 5); this.hurtHero(m.atk * (m.ph ? m.ph.chargeMult : 2.4), m.boss ? '血刃斬' : '重擊', m); m.chargeCd = m.ph ? m.ph.chargeCd : 9; }
     } else if (m.elite || m.boss) {
       m.chargeCd -= dt;
-      if (m.chargeCd <= 0) { m.chargeMax = m.charge = m.ph ? m.ph.chargeT : 2.8; Audio2.play('array'); }
+      if (m.chargeCd <= 0) { m.chargeMax = m.charge = m.ph ? m.ph.chargeT : 2.8; Audio2.play('enemy_charge'); }
     }
     if (m.charge <= 0) {
       m.t -= dt;
@@ -459,7 +459,7 @@ const Battle = {
     S.d.cleared[key] = (S.d.cleared[key] || 0) + 1;
     const lastStage = this.idx === R.stages.length - 1;
     S.save();
-    Audio2.play('up');
+    Audio2.play('reward_get');
     UI.modal(first ? '初勝' : '得勝', `<p class="big">${this.st.name}</p>
       <div class="list loot-list"><div class="li">${ico('exp')}<div><h4>修為 +${U.fmt(this.loot.exp)}</h4></div><span></span></div>
       <div class="li">${ico('stone')}<div><h4>靈石 +${U.fmt(this.loot.stone)}</h4>${fang ? `<p>放送加成 +${U.fmt(fang)}</p>` : ''}${fangOn ? `<p>今日首次通關：接下來 ${FANG_CFG.first.min} 分鐘靈石 ×${FANG_CFG.first.mult}</p>` : ''}</div><span></span></div>

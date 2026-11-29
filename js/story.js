@@ -51,7 +51,7 @@ const Story = {
   stage(bg, grade, chars = '') { UI.setBg(bg, grade); UI.scene(chars); },
   // 入門後有佩劍就換背劍立繪
   heroChar(side = 'left') { const w = S.d.root && S.wTop(); return `<div class="char hero" data-who="hero" style="${side}:4%">${w ? heroArmed(w, 'back') : `<img src="${IMG_SRC.hero_front}" alt="${escHtml(HERO_NAME)}">`}</div>`; },
-  card(title, sub) { return new Promise((res) => { const el = document.createElement('div'); el.className = 'card'; el.innerHTML = `<b>${title}</b><span>${sub}</span>`; $('#app').appendChild(el); Audio2.play('gong'); this.wait(3200).then(() => { el.remove(); res(); }); }); },
+  card(title, sub) { return new Promise((res) => { const el = document.createElement('div'); el.className = 'card'; el.innerHTML = `<b>${title}</b><span>${sub}</span>`; $('#app').appendChild(el); Audio2.play('story_gong'); this.wait(3200).then(() => { el.remove(); res(); }); }); },
 
   // ───────── 第一章 ─────────
   intro() { return this.run(() => this._intro()); },
@@ -102,7 +102,7 @@ const Story = {
     if (!S.d.wslot[0]) S.d.wslot[0] = 'qinggang';
     const hc = document.querySelector('.char.hero');
     if (hc) { hc.outerHTML = this.heroChar(); const c = $('#sceneContent .char.hero'); c.classList.add('gift'); FX.converge(c.getBoundingClientRect().left + 80, FX.h * 0.55, 'rgba(232,232,232,0.9)', 18, 160, 0.6); }
-    Audio2.play('pickup'); if (!replay) UI.toast('獲得凡器・青鋼劍', WTIERS[0].color);   // 重溫劇情：不重複報獲得
+    Audio2.play('buy'); if (!replay) UI.toast('獲得凡器・青鋼劍', WTIERS[0].color);   // 重溫劇情：不重複報獲得
     await this.lines([
       ['hero', '……弟子，定不負此劍。'],
       ['shizun', '修行之道，先固根基。回你的洞府打坐，靈氣自會運轉，離山之時亦不停歇。'],
@@ -154,7 +154,7 @@ const Story = {
     // 五、屬性光柱
     const light = st.querySelector('.st-light');
     if (ROOT_PILLAR[root]) { st.querySelector('.st-pillar').src = ROOT_PILLAR[root]; st.classList.add('shoot-img'); }
-    else { light.style.clipPath = `polygon(${ROOT_LIGHT_CLIP})`; light.style.filter = `brightness(.92) contrast(1.7) ${ROOT_LIGHT[root]}`; st.classList.add('shoot'); } Audio2.play('gong'); Audio2.play('thunder'); FX.shake($('#scene'), 12);
+    else { light.style.clipPath = `polygon(${ROOT_LIGHT_CLIP})`; light.style.filter = `brightness(.92) contrast(1.7) ${ROOT_LIGHT[root]}`; st.classList.add('shoot'); } Audio2.play('story_gong'); Audio2.play('thunder'); FX.shake($('#scene'), 12);
     p = at(0.5, 0.74); FX.pillar(p.x, p.y, hexA(ROOTS[root].color, 0.5), 100, 2.4); FX.ring(p.x, p.y, ROOTS[root].color, 20, 300, 1, 5); FX.burst(p.x, p.y - 120, ROOTS[root].color, 50, 320, 4, 1.2);
     FX.flash = 0.5;
     await this.wait(1500);
@@ -169,7 +169,7 @@ const Story = {
       <div class="row center">${replay ? '' : left > 0 ? `<button class="seal sm ghost" id="rcAgain">重新測試<small>剩 ${left} 次</small></button>` : '<button class="seal sm ghost" id="rcAgain" disabled>已無重測機會</button>'}<button class="seal" id="rcOk">確認靈根</button></div>`;
     $('#sceneContent').appendChild(el); $('#skipBtn').classList.add('hidden');
     return new Promise((res) => {
-      el.querySelector('#rcOk').onclick = () => { Audio2.play('gong'); el.remove(); $('#skipBtn').classList.remove('hidden'); res(true); };
+      el.querySelector('#rcOk').onclick = () => { Audio2.play('story_gong'); el.remove(); $('#skipBtn').classList.remove('hidden'); res(true); };
       const again = el.querySelector('#rcAgain'); if (again && left > 0) again.onclick = () => { S.d.rootRerolls = (S.d.rootRerolls || 0) + 1; S.save(); Audio2.play('page'); el.remove(); $('#skipBtn').classList.remove('hidden'); res(false); };
     });
   },
@@ -248,7 +248,7 @@ const Story = {
       let tapAt = 0; const strikeAt = performance.now() + TRIB.warn;
       tap.onclick = () => { if (!tapAt) { tapAt = performance.now(); tap.classList.add('pressed'); } };
       cloud.classList.remove('warn'); void cloud.offsetWidth; cloud.classList.add('warn');
-      warn.classList.remove('go'); void warn.offsetWidth; warn.classList.add('go'); Audio2.play('array');   // 音效：落雷預警
+      warn.classList.remove('go'); void warn.offsetWidth; warn.classList.add('go'); Audio2.play('enemy_charge');   // 音效：落雷預警
       await this.wait(TRIB.warn);
       // 判定：落雷前 0.2 秒內按下為「點準」
       const dt = tapAt ? strikeAt - tapAt : Infinity, grade = dt <= 200 && dt >= -80 ? 'perfect' : dt <= TRIB.warn ? 'good' : 'none';
