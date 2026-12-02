@@ -41,7 +41,7 @@ const FX = {
     this.cv.width = Math.round(r.width * this.dpr); this.cv.height = Math.round(r.height * this.dpr);
   },
   add(p) { p.t = 0; p.life = p.life || 0.6; this.list.push(p); return p; },
-  clear() { this.list.length = 0; },
+  clear() { this.list.length = 0; this.pool.push(...this.parts); this.parts.length = 0; },
 
   // ───────── 產生器 ─────────
   burst(x, y, color, n = 12, speed = 160, size = 3, life = 0.6) {
@@ -91,10 +91,29 @@ const FX = {
     if (!this.spr('slashShade', x, y, { ...o, w: o.w * 1.1, ghosts: 0, op: 'source-over', alpha: 0.85 })) return this.slash(x, y, r, ang, '#9b4dff', life);
     this.spr('slashVoid', x, y, o);
   },
-  wave(x0, y0, x1, y1, color, life = 0.32) {
-    // 劍氣：小刀光沿直線飛向目標（刀光原圖斜角約 -35°，轉到行進方向）
-    const ang = Math.atan2(y1 - y0, x1 - x0) + 0.6;
-    if (!this.spr('slash', (x0 + x1) / 2, (y0 + y1) / 2, { w: 120, ang, life, s0: 0.6, s1: 0.8, dx: x1 - x0, dy: y1 - y0, ghosts: 1 })) this.sparks(x1, y1, color, 6, 200);
+  // 小劍氣（普攻、御劍）：不聚光、不爆點，起點與弧度每發略有隨機，連擊不會一模一樣
+  wave(x0, y0, x1, y1, color, life = 0.32) { this.qi(x0 + U.rand(-12, 12), y0 + U.rand(-10, 10), x1, y1, color, { life, w: 110, charge: false, hit: false }); },
+  // 劍氣（canvas）：劍尖前聚光 0.15 秒 → 沿弧線旋轉飛行（每 30ms 一張殘影＋沿途粒子）→ 命中擴散環、放射線、輕閃白，再呼叫 onHit
+  // 圖用 sprImg.qiArc（cast/arc.webp 去黑後），沒有時畫新月形光弧
+  qi(x0, y0, x1, y1, color, o = {}) {
+    const pre = o.charge === false ? 0 : 0.15, dur = o.life || 0.34, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, bend = L * U.rand(0.1, 0.22) * (Math.random() < 0.5 ? -1 : 1);
+    if (pre) for (let i = 0, n = this.low ? 8 : 12; i < n; i++) { const a = (i / n) * 6.283 + U.rand(0, 0.5), r = U.rand(34, 56); this.part(x0 + Math.cos(a) * r, y0 + Math.sin(a) * r, (-Math.cos(a) * r) / pre, (-Math.sin(a) * r) / pre, i % 2 ? '#ffffff' : color, pre, 2.4, 0); }
+    this.add({ k: 'qi', x0, y0, x1, y1, cx: (x0 + x1) / 2 - (dy / L) * bend, cy: (y0 + y1) / 2 + (dx / L) * bend, color, w: o.w || 160, spin: U.rand(-0.5, 0.5),
+      delay: pre, dur, life: pre + dur + 0.13, hit: o.hit !== false, onHit: o.onHit, sp: Math.round(U.rand(6, 10)), acc: 0 });
+  },
+  // 粒子物件池：同屏上限 40，低階機 20；死掉的物件回收重用
+  pool: [], parts: [],
+  part(x, y, vx, vy, color, life, size, drag = 3) {
+    if (this.parts.length >= (this.low ? 20 : 40)) return;
+    const p = this.pool.pop() || {};
+    p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.color = color; p.life = life; p.size = size; p.drag = drag; p.t = 0; this.parts.push(p);
+  },
+  // 即時生成的鋸齒閃電：中點位移折線＋1～3 道分岔，亮白核心＋藍紫外發光，0.12 秒；同時背景閃白（0.25 → 0，0.15 秒）
+  lightning(x0, y0, x1, y1) {
+    const jag = (ax, ay, bx, by, off, depth) => { if (!depth) return [[ax, ay], [bx, by]]; const mx = (ax + bx) / 2 + U.rand(-off, off), my = (ay + by) / 2 + U.rand(-off, off) * 0.3, a = jag(ax, ay, mx, my, off / 2, depth - 1); return a.concat(jag(mx, my, bx, by, off / 2, depth - 1).slice(1)); };
+    const main = jag(x0, y0, x1, y1, Math.hypot(x1 - x0, y1 - y0) * 0.18, 5), segs = [main];
+    for (let b = 0, n = Math.floor(U.rand(1, 4)); b < n; b++) { const [sx, sy] = main[Math.floor(U.rand(0.2, 0.7) * main.length)], L = U.rand(40, 110), a = Math.atan2(y1 - y0, x1 - x0) + U.rand(0.35, 0.9) * (Math.random() < 0.5 ? -1 : 1); segs.push(jag(sx, sy, sx + Math.cos(a) * L, sy + Math.sin(a) * L, L * 0.25, 3)); }
+    this.add({ k: 'zap', segs, life: 0.12 }); this.add({ k: 'wash', a: 0.25, life: 0.15 });
   },
   // 護罩碎裂：沿橢圓邊緣產生六角光片向外飄
   hexBurst(cx, cy, rx, ry, color = '#bff4ff', fill = 'rgba(140,240,220,.18)') {
@@ -221,6 +240,36 @@ const FX = {
           c.beginPath(); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * p.size, Math.sin(a) * p.size); } c.closePath(); c.fill(); c.stroke(); break;
         }
         case 'dim': { const e = t / p.life; c.globalCompositeOperation = 'source-over'; c.globalAlpha = (e < 0.2 ? e / 0.2 : 1 - (e - 0.2) / 0.8) * p.a; c.fillStyle = '#050310'; c.fillRect(0, 0, W, H); break; }
+        case 'wash': c.globalCompositeOperation = 'source-over'; c.globalAlpha = p.a * k; c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); break;
+        case 'zap': {
+          c.lineJoin = 'round'; c.lineCap = 'round';
+          const path = (pts) => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); };
+          p.segs.forEach((pts, i) => { const s = i ? 0.5 : 1; path(pts);
+            if (!this.low) { c.shadowColor = '#8f6bff'; c.shadowBlur = 18; } c.strokeStyle = 'rgba(140,110,255,.55)'; c.lineWidth = 7 * s; c.stroke();
+            c.shadowBlur = 0; c.strokeStyle = '#cdbfff'; c.lineWidth = 3 * s; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.4 * s; c.stroke(); });
+          break;
+        }
+        case 'rays': { const e = 1 - k; c.strokeStyle = p.color; c.lineWidth = 2.2 * k + 0.4; c.lineCap = 'round';
+          p.angs.forEach((a) => { c.beginPath(); c.moveTo(p.x + Math.cos(a) * (8 + e * 50), p.y + Math.sin(a) * (8 + e * 50)); c.lineTo(p.x + Math.cos(a) * (24 + e * 100), p.y + Math.sin(a) * (24 + e * 100)); c.stroke(); }); break; }
+        case 'qi': {
+          const at = (q) => { const u = 1 - q; return [u * u * p.x0 + 2 * u * q * p.cx + q * q * p.x1, u * u * p.y0 + 2 * u * q * p.cy + q * q * p.y1, Math.atan2(2 * u * (p.cy - p.y0) + 2 * q * (p.y1 - p.cy), 2 * u * (p.cx - p.x0) + 2 * q * (p.x1 - p.cx))]; };
+          const ease = (tt) => 1 - Math.pow(1 - Math.min(1, tt / p.dur), 2), im = this.sprImg.qiArc;
+          const draw = (q, s, a) => { const [x, y, ang] = at(q); c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(ang + p.spin * q); c.scale(s, s);
+            if (im) { const h = (p.w * im.height) / im.width; c.drawImage(im, -p.w / 2, -h / 2, p.w, h); }
+            else { const R = p.w * 0.32; c.shadowColor = p.color; c.shadowBlur = this.low ? 0 : 12; c.fillStyle = p.color; c.beginPath(); c.arc(0, 0, R, -1.15, 1.15); c.arc(-R * 0.42, 0, R * 0.92, 1.0, -1.0, true); c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, R * 0.94, -0.9, 0.9); c.stroke(); }
+            c.restore(); };
+          for (let g = this.low ? 2 : 4; g >= 1; g--) { const tg = t - g * 0.03; if (tg >= 0 && tg <= p.dur) draw(ease(tg), 1 - g * 0.13, 0.42 - g * 0.08); }   // 殘影：每 30ms 一張，縮小並淡出
+          if (t <= p.dur) {
+            draw(ease(t), 1, Math.min(1, t / 0.04));
+            p.acc += (dt * p.sp) / p.dur; const [x, y] = at(ease(t));
+            for (; p.acc >= 1; p.acc--) { const a = Math.random() * 6.283, v = U.rand(40, 120); this.part(x, y, Math.cos(a) * v, Math.sin(a) * v, Math.random() < 0.5 ? '#e8fffb' : p.color, U.rand(0.3, 0.5), U.rand(1.4, 2.4)); }
+          } else if (!p.done) {
+            p.done = true;
+            if (p.hit) { this.ring(p.x1, p.y1, p.color, 10, 95, 0.2, 4); const n = Math.round(U.rand(4, 6.99)), a0 = Math.random() * 6.283; this.add({ k: 'rays', x: p.x1, y: p.y1, color: '#ffffff', life: 0.2, angs: Array.from({ length: n }, (_, i) => a0 + (i / n) * 6.283 + U.rand(-0.2, 0.2)) }); this.flashRGB = '255,255,255'; this.flash = Math.max(this.flash, 0.3); }
+            if (p.onHit) p.onHit();
+          }
+          break;
+        }
         case 'bolt': c.strokeStyle = p.color; c.lineWidth = p.width; c.shadowColor = p.color; c.shadowBlur = 20; c.beginPath(); p.pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.stroke(); c.lineWidth = p.width * 0.4; c.strokeStyle = '#fff'; c.stroke(); break;
         case 'conv': {
           const e = Math.min(1, t / p.life), ee = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2, sw = Math.sin(ee * Math.PI) * 60 * p.curl;
@@ -257,6 +306,16 @@ const FX = {
       c.restore();
     }
     this.list = this.list.filter((p) => p.t < p.life);
+    if (this.parts.length) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (let i = this.parts.length - 1; i >= 0; i--) {
+        const p = this.parts[i]; p.t += dt;
+        if (p.t >= p.life) { this.parts[i] = this.parts[this.parts.length - 1]; this.parts.pop(); this.pool.push(p); continue; }
+        const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy *= d; p.x += p.vx * dt; p.y += p.vy * dt;
+        c.globalAlpha = 1 - p.t / p.life; c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, p.size, 0, 7); c.fill();
+      }
+      c.restore();
+    }
     if (this.flash > 0) { c.fillStyle = `rgba(${this.flashRGB || '230,220,255'},${this.flash * 0.45})`; c.fillRect(0, 0, W, H); this.flash = Math.max(0, this.flash - dt * 2.5); if (!this.flash) this.flashRGB = null; }
   },
 };
