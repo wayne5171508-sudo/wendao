@@ -1225,7 +1225,11 @@ body.pz-on #app, body.pz-on #stagingTag { visibility: hidden; }
 .pzm-stars i.on { color: #ffd76a; }
 .pzm-node.lock .pzm-stars { visibility: hidden; }
 .pzm-node small { margin-top: 1px; padding: 1px 6px; font-size: 12px; white-space: nowrap; background: rgba(0,0,0,.55); border-radius: 8px; }
-.pzm-dev { position: absolute; right: 10px; bottom: calc(10px + var(--safe-b, 0px)); width: auto !important; padding: 4px 10px; font-size: 12px; color: #ffd0a0; background: rgba(5,8,14,.75); border: 1px dashed rgba(255,160,90,.6); border-radius: 4px; }
+.pzm-devbox { position: absolute; left: 6px; bottom: calc(10px + var(--safe-b, 0px)); z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.pzm-dev, .pzm-devm button { width: auto !important; padding: 4px 10px; font-size: 12px; color: #ffd0a0; background: rgba(5,8,14,.85); border: 1px dashed rgba(255,160,90,.6); border-radius: 4px; }
+.pzm-devm { display: flex; flex-direction: column; gap: 4px; }
+.pzm-devm.hidden { display: none; }
+.pzm-devm button { padding: 7px 12px; font-size: 13px; }
 #pzMap > .pz-toast { width: auto; }
 .pzm-waves, .pzm-starlist { list-style: none; margin: 6px 0; padding: 0; font: 13px/1.6 var(--serif); }
 .pzm-waves li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
@@ -1690,7 +1694,6 @@ button.st-opt.sel { border-color: var(--gold2); background: rgba(242,220,148,.14
 .pzm-gacha b { font-size: 11px; letter-spacing: 1px; }
 .pzm-daily { bottom: calc(66px + var(--safe-b, 0px)); }
 .pzm-daily i, .pa-icon_gacha_entry .pzm-daily i { font-size: 16px; }
-.pzm-dev { right: auto; left: 6px; }
 /* 矮螢幕標題：入道／續緣往上，「新的修行」不被左下「雲端登入」蓋住 */
 @media (max-height: 640px) and (orientation: portrait) { .tbtns { bottom: calc(10% + 44px + var(--safe-b)); } }
 /* 超級大放送（js/bonus.js）：頂列下方置中的倍率與倒數；沒圖時 gIco 退回「放」字圓球 */
