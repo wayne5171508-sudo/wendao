@@ -142,6 +142,7 @@ const Stage = {
   play(id) {
     const st = stageById(id);
     if (!st || !this.open(st)) { this.toast('尚未開放'); return false; }
+    if (!this.lvOk(st)) { this.toast(this.lvNeed(st)); return false; }
     if (!this.spend(st.cost)) { this.noSta(st.cost); return false; }
     this.hideMap();
     Puzzle.open({ stage: st });
@@ -286,6 +287,9 @@ const Stage = {
     return html;
   },
   // 關卡說明：波次、星級條件、獎勵、出戰、掃蕩
+  // 境界門檻（關卡 minLv，例：2-10 要結丹 lv ≥ 6）
+  lvOk(st) { return !st.minLv || S.d.lv >= st.minLv; },
+  lvNeed(st) { return `需要${REALMS[Math.floor(st.minLv / 3)]}以上才能挑戰`; },
   detail(id) {
     const st = stageById(id), state = this.state(st);
     if (state === 'lock') { this.toast('先通關前一關才能挑戰'); return; }
@@ -296,12 +300,12 @@ const Stage = {
     const html = `<h3>${st.id}　${st.name}</h3>
       <ul class="pzm-waves">${mons}</ul>
       <ul class="pzm-starlist">${stars}</ul>
-      ${st.tip ? `<p class="c pzm-tip">${st.tip}</p>` : ''}
+      ${!this.lvOk(st) ? `<p class="c pzm-tip">${this.lvNeed(st)}</p>` : st.tip ? `<p class="c pzm-tip">${st.tip}</p>` : ''}
       ${typeof Roster !== 'undefined' ? Roster.summary() : ''}
       <p class="pzm-rw"><b>獎勵</b>${this.rwPreview(st)}</p>
       ${st.first ? `<p class="pzm-rw${rec.c ? ' done' : ''}"><b>${rec.c ? '首通・已領' : '首通'}</b>${this.rwPreview(st.first)}</p>` : ''}
       <p class="c note">進場體力 ${st.cost}・${st.loseRefund ? `失敗退 ${Math.floor(st.cost * st.loseRefund)}` : '失敗不退'}・目前 ${this.sta()} / ${STA_CFG.max}${can ? `<br>掃蕩每次 ${cost} 體力${left === Infinity ? '' : `・今日剩 ${left} 次`}` : `<br>${SWEEP_CFG.needStars} 星通關後可掃蕩`}</p>`;
-    const btns = [[`出戰（${st.cost}）`, () => { this.closePanel(); this.play(id); }, 'go']];
+    const btns = [[`出戰（${st.cost}）`, () => { this.closePanel(); this.play(id); }, 'go', !this.lvOk(st)]];
     if (typeof Roster !== 'undefined') btns.push(['編隊', () => Roster.editor(() => this.detail(id))]);
     if (can) {
       btns.push([`掃蕩 ×1`, () => this.doSweep(id, 1), '', left <= 0]);

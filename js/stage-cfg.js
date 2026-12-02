@@ -99,12 +99,12 @@ const PZ_MONS = {
     ] },
   // 第二章首領：厲蒼（56000／2100）×1.8
   ch2_boss_puppet: { name: '傀儡師', el: 'wood', hp: 100800, atk: 3780, def: 60, cd: 3, img: 'assets/mon/ch2_boss_puppet_master.webp', boss: true,
-    heavy: { every: 3, mult: 2.8, name: '絲牽萬象' },
-    aoe: { every: 3, mult: 1.5, name: '傀絲橫掃' },
+    heavy: { every: 3, mult: 2.0, name: '絲牽萬象' },
+    aoe: { every: 3, mult: 0.6, name: '傀絲橫掃' },
     phases: [
       { name: '第一相', el: 'wood', cd: 3 },
       { at: 0.66, name: '傀儡換身', el: 'metal', cd: 3, dr: 0.2, banner: ['傀儡換身', '絲線纏身，減傷兩成，屬性轉為金'] },
-      { at: 0.33, name: '傀儡反噬', el: 'wood', cd: 2, atk: 1.3, leech: 0.2, banner: ['傀儡反噬', '絲線暴走，出手加快，以血養絲'] },
+      { at: 0.33, name: '傀儡反噬', el: 'wood', cd: 3, atk: 1.0, leech: 0.2, banner: ['傀儡反噬', '絲線暴走，出手加快，以血養絲'] },
     ] },
 };
 
@@ -155,7 +155,7 @@ const PZ_CHAPTERS = [
         first: { stone: 500, items: { p_break: 1, scroll: 5 } }, stars: [{ t: 'clear' }, { t: 'turns', n: 14 }, { t: 'hp', n: 0.3 }] },
     ] },
   // 第二章（1202）：1-10 通關後自動開放（關卡依序解鎖）。cover 章節地圖底圖；hue 地圖節點色相偏移（度）；各關 bg 指定戰鬥背景（沒填用章節 bg）
-  // k 由自動玩家（束搜尋、平均 3 Combo）校準 1202：A 第一章畢業隊 2-1 全勝、2-5 約 65%、2-10 約 5%；完整隊＋道侶 2-10 全勝；2-6～2-10 有紅綾臨時助戰（js/pz-story-cfg.js 的 guest）
+  // k 由自動玩家（束搜尋、平均 3 Combo）校準 1202：A 第一章畢業隊 2-1 全勝、2-5 約 65%；2-10 要結丹（minLv 6）：結丹完整隊沒道侶約 80%、有道侶全勝、結丹＋狼夜約 90%；2-6～2-10 有紅綾臨時助戰（js/pz-story-cfg.js 的 guest）
   { id: 2, name: '第二章・靈脈深處', cover: 'assets/map/ch2_cover.webp', hue: 200,
     bg: ['assets/bg/bg_ch2_mist.webp', 'assets/bg/bg_ch2_pool.webp', 'assets/bg/bg_ch2_sect.webp'],
     stages: [
@@ -177,7 +177,7 @@ const PZ_CHAPTERS = [
         first: { stone: 220 } },
       { id: '2-9', name: '舊宗門山門', bg: 'assets/bg/bg_ch2_sect.webp', cost: 9, k: 2.0, waves: [['ch2_puppet', 'ch2_puppet'], ['ch2_guardian', 'ch2_puppet', 'ch2_puppet'], ['ch2_puppet_elite']], stone: 115, expSec: 250,
         first: { stone: 250 } },
-      { id: '2-10', big: true, bgm: 'pz_boss', name: '舊宗門祭壇', tip: '建議先突破到結丹再挑戰', bg: 'assets/bg/bg_ch2_sect.webp', cost: 12, k: 0.65, loseRefund: 0.5, waves: [['ch2_puppet', 'ch2_guardian'], ['ch2_puppet', 'ch2_puppet', 'ch2_guardian'], ['ch2_boss_puppet']], stone: 170, expSec: 330,
+      { id: '2-10', big: true, bgm: 'pz_boss', name: '舊宗門祭壇', tip: '建議先突破到結丹再挑戰', minLv: 6, bg: 'assets/bg/bg_ch2_sect.webp', cost: 12, k: 0.8, loseRefund: 0.5, waves: [['ch2_puppet', 'ch2_guardian'], ['ch2_puppet', 'ch2_puppet', 'ch2_guardian'], ['ch2_boss_puppet']], stone: 170, expSec: 330,
         first: { stone: 800, items: { p_break: 1, scroll: 8 } }, stars: [{ t: 'clear' }, { t: 'turns', n: 14 }, { t: 'hp', n: 0.3 }] },
     ] },
 ];
