@@ -1752,6 +1752,11 @@ body.fang-off #fangBar { display: none; }
 #modal .li[class*="dly-"] h4 { white-space: nowrap; }
 @media (max-width: 359px) {
   .dly-act { gap: 8px; padding-right: 16px; } .dly-box .ico { width: 28px; height: 28px; font-size: 13px; }
-  #modal .li[class*="dly-"] { gap: 8px; } #modal .li[class*="dly-"] > .ico { width: 32px; height: 32px; font-size: 14px; }
+  #modal .li[class*="dly-"] { gap: 8px; } #modal .li[class*="dly-"] > .ico { width: 34px; height: 34px; font-size: 14px; }
   #modal .li[class*="dly-"] h4 { font-size: 17px; } .li [data-t] { min-width: 0; }
 }
+/* 日課圖示有圖時：放大一點、不加品階色光，未達成寶箱維持灰階 */
+#modal .li[class*="dly-"] > .ico.img .item-ico, .dly-entry .ico.img .item-ico { width: 128%; height: 128%; filter: drop-shadow(0 1px 3px rgba(0,0,0,.55)); }
+.dly-box .ico.img .item-ico { width: 125%; height: 125%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.dly-box.todo .ico.img .item-ico { filter: grayscale(.8) brightness(.7); }
+.dly-entry .ico.img { box-shadow: none; }
