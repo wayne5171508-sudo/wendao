@@ -3,7 +3,7 @@
 //  轉珠隊伍：已擁有角色、隊伍編組、主角與道侶快照、技能效果計算
 //  數值與角色表在 js/roster-cfg.js；戰鬥在 js/puzzle.js 套用
 //  存檔欄位 S.d.pz.ro（舊存檔沒有就補上；新存檔只有主角，戰友靠劇情招募，見 js/pz-story.js）：
-//    own  { 角色 id: { star 星級 } }
+//    own  { 角色 id: { star 星級, lv 等級, bk 突破, sl 主動技等級, ll 隊長技等級 } }（v3 起；升級規則見 js/card.js）
 //    team [id|null ×3] 三個戰友位
 //    cap  'hero'＝主角當隊長，或隊上某角色的 id
 //    mate 道侶主角快照（雲端 heroes/<uid> 讀來的最後一份；dev 模擬的帶 sim:true）
@@ -19,15 +19,16 @@ const Roster = {
   get d() { return S.d.pz.ro; },
 
   // ───────── 存檔 ─────────
-  fresh() { return { v: 2, own_sk: 'wpn', own: {}, team: [null, null, null], cap: 'hero', mate: null, mateOff: false }; },
+  fresh() { return { v: 3, own_sk: 'wpn', own: {}, team: [null, null, null], cap: 'hero', mate: null, mateOff: false }; },
   fix(o) {
     if (!o || typeof o !== 'object' || Array.isArray(o)) return this.fresh();   // 沒有這欄：只有主角（已過關的戰友由 js/pz-story.js 補發）
-    const r = { v: 2, own_sk: o.own_sk === 'own' ? 'own' : 'wpn', own: {}, team: [null, null, null], cap: 'hero', mate: this.clean(o.mate), mateOff: o.mateOff === true }, nid = (id) => PZ_RENAMED[id] || id;
+    const r = { v: 3, own_sk: o.own_sk === 'own' ? 'own' : 'wpn', own: {}, team: [null, null, null], cap: 'hero', mate: this.clean(o.mate), mateOff: o.mateOff === true }, nid = (id) => PZ_RENAMED[id] || id;
     if (r.mate && o.mate.sim) r.mate.sim = true;
     if (r.mate && typeof o.mate.uid === 'string') r.mate.uid = o.mate.uid.slice(0, 64);
     if (o.own && typeof o.own === 'object') for (const [id0, v] of Object.entries(o.own)) {
       const id = nid(id0), C = pzChar(id); if (!C) continue;
-      r.own[id] = { star: Math.max((r.own[id] && r.own[id].star) || 1, U.clamp(Math.floor(Number(v && v.star) || 1), 1, PZ_RARITY[C.rare].maxStar)) };
+      const star = Math.max((r.own[id] && r.own[id].star) || 1, U.clamp(Math.floor(Number(v && v.star) || 1), 1, PZ_RARITY[C.rare].maxStar));
+      r.own[id] = Card.fixOwn(v, star);   // 保留等級、突破、技能等級（舊存檔補 1／0）
     }
     if (Array.isArray(o.team)) o.team.slice(0, 3).forEach((id, i) => { id = nid(id); if (r.own[id] && !r.team.includes(id)) r.team[i] = id; });
     r.cap = r.team.includes(nid(o.cap)) ? nid(o.cap) : 'hero';
@@ -88,12 +89,12 @@ const Roster = {
       atk: s.atk, hp: s.hp, rcv: s.rcv, img: `assets/ui/char_${s.char}.webp`, port: false, pos, lv: s.lv, wpn: s.wpn, mate: s,
       sk: pzSk(s.sk), lead: pzSk(self ? R.lead : s.sub), leadId: self ? R.lead : s.sub, mateSrc: s.src };
   },
-  // 抽卡角色 → 隊員（數值乘星級）
+  // 抽卡角色 → 隊員（數值乘星級、等級、突破，技能套技能等級；未擁有＝1 星 Lv 1，clv 0 不顯示等級）
   fromChar(id, pos) {
-    const C = pzChar(id), star = (this.d.own[id] && this.d.own[id].star) || 1, k = 1 + (star - 1) * PZ_STAR.step;
-    return { id, src: 'char', name: C.name, short: C.short || C.name.split('・').pop(), el: C.el, role: C.role, fac: C.fac, rare: C.rare, star,
-      atk: Math.round(C.atk * k), hp: Math.round(C.hp * k), rcv: Math.round(C.rcv * k),
-      img: C.face || C.art || '', port: !C.face && !!C.art, art: C.art || '', pos, sk: pzSk(C.sk), lead: pzSk(C.lead), leadId: C.lead };
+    const C = pzChar(id), o = this.d.own[id], star = (o && o.star) || 1, St = Card.stats(C, o || { star });
+    return { id, src: 'char', name: C.name, short: C.short || C.name.split('・').pop(), el: C.el, role: C.role, fac: C.fac, rare: C.rare, star, clv: o ? o.lv || 1 : 0,
+      atk: St.atk, hp: St.hp, rcv: St.rcv,
+      img: C.face || C.art || '', port: !C.face && !!C.art, art: C.art || '', pos, sk: Card.skill(pzSk(C.sk), o && o.sl), lead: Card.lead(pzSk(C.lead), o && o.ll), leadId: C.lead };
   },
 
   // ───────── 組隊 ─────────
@@ -180,17 +181,17 @@ const Roster = {
   },
   remove(id) { const g = this.d, j = g.team.indexOf(id); if (j < 0) return; g.team[j] = null; if (g.cap === id) g.cap = 'hero'; S.save(); },
   setCap(id) { const g = this.d; if (id !== 'hero' && !g.team.includes(id)) return; g.cap = id; S.save(); },
-  grant(id, star = 1) { const C = pzChar(id); if (!C) return; const o = this.d.own[id]; this.d.own[id] = { star: U.clamp(Math.max(o ? o.star : 0, star), 1, PZ_RARITY[C.rare].maxStar) }; },
+  grant(id, star = 1) { const C = pzChar(id); if (!C) return; const o = this.d.own[id]; this.d.own[id] = Card.fixOwn(o, U.clamp(Math.max(o ? o.star : 0, star), 1, PZ_RARITY[C.rare].maxStar)); },   // 保留既有等級
 
   // ───────── 顯示 ─────────
   face(m, cls = '') {
     const E = PZ_EL[m.el];
-    return `<span class="pzr-face ${cls}" style="--c:${E.c};--d:${E.d}">${m.img ? `<img${m.port ? ' class="port"' : ''} src="${m.img}" alt="" onerror="this.remove()">` : ''}<em>${m.short.slice(-2)}</em>${pzElI(m.el, 'pzr-eli')}</span>`;
+    return `<span class="pzr-face ${cls}" style="--c:${E.c};--d:${E.d}">${m.img ? `<img${m.port ? ' class="port"' : ''} src="${m.img}" alt="" onerror="this.remove()">` : ''}<em>${m.short.slice(-2)}</em>${pzElI(m.el, 'pzr-eli')}${m.clv ? `<b class="pzr-lvb">${m.clv}</b>` : ''}</span>`;
   },
   skText(S1) { return S1 ? `「${S1.name}」${S1.desc}${S1.cd ? `（冷卻 ${S1.cd}）` : ''}` : '無'; },
   info(m) {
     const F = PZ_FACS[m.fac], R = PZ_RARITY[m.rare], G = m.id === 'hero' ? this.calc(this.team()).growth : null;
-    return `<div class="pzr-info${pzHas('card_detail') ? ' art' : ''}">${m.art ? `<img class="pzr-art" src="${m.art}" alt="${m.name}" onerror="this.remove()">` : this.face(m, 'lg')}<div><b>${m.name}</b>${R ? ` <span class="pzr-rare" data-r="${m.rare}" style="color:${R.c}">${m.rare}</span> <span class="pzr-star">${'★'.repeat(m.star)}</span>` : m.lv !== undefined ? ` <small>${typeof lvName !== 'undefined' ? lvName(m.lv) : ''}${m.wpn ? '・' + WEAPONS.find((w) => w.id === m.wpn).name : ''}</small>` : ''}
+    return `<div class="pzr-info${pzHas('card_detail') ? ' art' : ''}">${m.art ? `<img class="pzr-art" src="${m.art}" alt="${m.name}" onerror="this.remove()">` : this.face(m, 'lg')}<div><b>${m.name}</b>${R ? ` <span class="pzr-rare" data-r="${m.rare}" style="color:${R.c}">${m.rare}</span> <span class="pzr-star">${'★'.repeat(m.star)}</span>${m.clv ? ` <span class="pzr-clv">Lv ${m.clv}</span>` : ''}` : m.lv !== undefined ? ` <small>${typeof lvName !== 'undefined' ? lvName(m.lv) : ''}${m.wpn ? '・' + WEAPONS.find((w) => w.id === m.wpn).name : ''}</small>` : ''}
       <p><span class="pzr-tag" style="--c:${PZ_EL[m.el].c}">${pzElI(m.el, 'pz-el')}${PZ_EL[m.el].ch}</span><span class="pzr-tag">${PZ_ROLES[m.role]}</span><span class="pzr-tag" style="--c:${m.wild ? '#c9f' : F.c}"><i class="pzr-fac" data-fac="${m.wild ? 'wild' : m.fac}"></i>${m.wild ? '萬用陣營' : F.name}</span><small>攻 ${U.fmt(m.atk)}・血 ${U.fmt(m.hp)}・回 ${U.fmt(m.rcv)}${G ? `<br>修行後 攻 ${U.fmt(Math.round(m.atk * G.atkMult))}・血 ${U.fmt(Math.round(m.hp * G.hpMult))}` : ''}</small></p>
       <p><em>${m.id === 'mate' ? '道侶技' : '隊長技'}</em>${this.skText(m.lead)}</p><p><em>主動技</em>${this.skText(m.sk)}</p></div></div>`;
   },
@@ -233,6 +234,10 @@ const Roster = {
     if (pick && inTeam && pick.id !== 'hero' && pick.id !== 'mate') acts.push(['out', '移出隊伍']);
     if (pick && pick.id === 'mate') acts.push(['mate', g.mateOff ? '帶道侶同行' : '這次不同行']);
     if (pick && !inTeam && g.own[pick.id]) acts.push(['in', emptySlot >= 0 ? '編入隊伍' : '換下選取的隊員']);
+    if (pick && pick.src === 'char' && g.own[pick.id]) {   // 卡片升級（js/card.js）：可升級或可突破時亮紅點
+      const o = Card.own(pick.id), dot = Card.can(pick.id) ? 'dot' : '';
+      acts.push(['lvup', '升級', Card.needBk(o) ? '' : dot]); if (Card.needBk(o)) acts.push(['bk', '突破', dot]); acts.push(['sk', '技能']);
+    }
     const HR = this.hero();
     if (pick && pick.id === 'hero' && typeof ST !== 'undefined' && (S.d.lv >= 3 || ST.list().length || ST.pending())) acts.push(['st', ST.pending() ? `領悟神通（${S.d.st.pend.length}）` : '神通']);
     if (pick && pick.id === 'hero' && HR.own) acts.push(['ownsk', HR.useOwn ? `改用兵器技「${pzSk(HR.wsk).name}」` : `改用本命技「${pzSk(HR.own).name}」`]);
@@ -242,7 +247,7 @@ const Roster = {
       <p class="pzr-lead">${C.leads.map((L) => `<em>${L.pos}</em>${L.who}「${L.name}」${L.desc}`).join('<br>')}<br><em>陣營</em>${facTxt}${C.growth ? `<br><em>修行</em>${this.growthText(C.growth)}` : ''}${C.bond ? `<br><em>修行・道侶</em>${this.bondText(C.bond)}` : ''}</p>
       ${pick ? this.info(pick) : sel === 'mate' ? '' : `<p class="c note">${spare ? '點下方角色編入這個空位' : '尚未結識戰友：推進章節關卡，會有同道加入'}</p>`}
       ${pick && pick.src === 'char' && !g.own[pick.id] ? '<p class="c note">尚未擁有・可從抽卡取得</p>' : ''}
-      ${acts.length ? `<div class="pz-row">${acts.map(([k, t]) => `<button class="pz-btn" data-a="${k}">${t}</button>`).join('')}</div>` : ''}
+      ${acts.length ? `<div class="pz-row wrap pzr-acts">${acts.map(([k, t, c]) => `<button class="pz-btn${c ? ' ' + c : ''}" data-a="${k}">${t}</button>`).join('')}</div>` : ''}
       ${pick && pick.id === 'hero' && !HR.own ? `<p class="c note">結丹期解鎖本命技（可與兵器技二選一）</p>` : ''}
       ${sel === 'mate' ? `<p class="c note">${this.mateNote(ms)}</p>` : ''}
       <h4>圖鑑（已擁有 ${Object.keys(g.own).length} / ${PZ_CHARS.length}）</h4>
@@ -262,6 +267,8 @@ const Roster = {
       if (a === 'cap') this.setCap(pick.id);
       else if (a === 'out') this.remove(pick.id);
       else if (a === 'st') return ST.open(() => re('hero'));
+      else if (a === 'lvup' || a === 'bk') return Card.panel(pick.id, () => re(pick.id));
+      else if (a === 'sk') return Card.skPanel(pick.id, () => re(pick.id));
       else if (a === 'ownsk') { g.own_sk = g.own_sk === 'own' ? 'wpn' : 'own'; S.save(); }
       else if (a === 'mate') { g.mateOff = !g.mateOff; S.save(); return re('mate'); }
       else if (a === 'in') this.put(emptySlot >= 0 ? emptySlot : Math.max(0, slots.indexOf(this._last)), pick.id);

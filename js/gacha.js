@@ -72,12 +72,12 @@ const Gacha = {
     S.save();
     return { res, paid: c.useT ? `仙緣券 ×${n}` : `靈石 ${U.fmt(c.stone)}` };
   },
-  // 星塵兌換：to＝'stone'（q 星塵換 q×30 靈石）或 'ticket'（q 張券）
+  // 星塵兌換：to＝'stone'（q 星塵換 q×30 靈石）、'ticket'（q 張券）或 'core'（q 星塵換 q×5 靈核，js/card-cfg.js）
   exchange(to, q) {
     const g = this.d, E = GACHA_CFG.exchange, need = to === 'ticket' ? q * E.ticket : q;
     if (!(q > 0) || g.dust < need) return false;
     g.dust -= need;
-    if (to === 'ticket') g.ticket += q; else S.add('stone', q * E.stone);
+    if (to === 'ticket') g.ticket += q; else if (to === 'core') S.add('core', q * CARD_CFG.core.dust); else S.add('stone', q * E.stone);
     S.save(); return true;
   },
 
@@ -101,7 +101,7 @@ const Gacha = {
     const g = this.d, P = GACHA_CFG.pity, left = P.hard - g.pity, c1 = this.cost(1), c10 = this.cost(10);
     const ssr = GACHA_CFG.pool.SSR.map((id) => { const C = pzChar(id); return `<span class="ga-ssr" style="--c:${PZ_EL[C.el].c}"><img src="${C.face}" alt="" onerror="this.remove()"><small>${C.short || C.name.split('・').pop()}</small></span>`; }).join('');
     this.el.innerHTML = `<div class="ga-top"><button class="pz-btn" id="gaBack" aria-label="返回">返</button><b class="ga-title">仙緣召喚</b>
-        <div class="ga-cur"><span>${this.ic('stone')}${U.fmt(S.d.inv.stone || 0)}</span><span>${this.ic('ticket')}${g.ticket}</span><span>${this.ic('dust')}${g.dust}</span></div></div>
+        <div class="ga-cur"><span>${this.ic('stone')}${U.fmt(S.d.inv.stone || 0)}</span><span>${this.ic('ticket')}${g.ticket}</span><span>${this.ic('dust')}${g.dust}</span><span>${gIco('item', 'core', 'ga-core')}${S.d.inv.core || 0}</span></div></div>
       <div class="ga-body">
         <div class="ga-banner"><b>青冥仙緣</b><small>常駐卡池・十二位道友</small></div>
         <div class="ga-ssrs">${ssr}</div>
@@ -146,11 +146,13 @@ const Gacha = {
   dust() {
     const g = this.d, E = GACHA_CFG.exchange, all = g.dust;
     const re = (ok) => { if (ok) { if (typeof Audio2 !== 'undefined') Audio2.play('reward_get'); this.render(); this.dust(); } };
-    this.panel(`<h3>星塵兌換</h3><p class="c">${this.ic('dust')}星塵 <b>${g.dust}</b>　${this.ic('ticket')}仙緣券 <b>${g.ticket}</b></p>
+    this.panel(`<h3>星塵兌換</h3><p class="c"><span class="nw">${this.ic('dust')}星塵 <b>${g.dust}</b></span>　<span class="nw">${this.ic('ticket')}仙緣券 <b>${g.ticket}</b></span>　<span class="nw">${gIco('item', 'core', 'ga-core')}靈核 <b>${S.d.inv.core || 0}</b></span></p>
       <p class="c note">角色滿星後再抽到會轉成星塵（R ${GACHA_CFG.dust.R}、SR ${GACHA_CFG.dust.SR}、SSR ${GACHA_CFG.dust.SSR}）</p>`, [
       [`${E.ticket} 星塵 → 仙緣券 1`, () => re(this.exchange('ticket', 1)), 'go', g.dust < E.ticket],
       [`10 星塵 → 靈石 ${10 * E.stone}`, () => re(this.exchange('stone', 10)), '', g.dust < 10],
       [`全部 → 靈石 ${U.fmt(all * E.stone)}`, () => re(this.exchange('stone', all)), '', !all],
+      [`1 星塵 → 靈核 ${CARD_CFG.core.dust}`, () => re(this.exchange('core', 1)), '', g.dust < 1],
+      [`10 星塵 → 靈核 ${10 * CARD_CFG.core.dust}`, () => re(this.exchange('core', 10)), '', g.dust < 10],
       ['關閉', () => this.shut()]]);
   },
   hist() {

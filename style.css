@@ -1773,3 +1773,26 @@ body.fang-off #fangBar { display: none; }
 .dly-box .ico.img .item-ico { width: 125%; height: 125%; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .dly-box.todo .ico.img .item-ico { filter: grayscale(.8) brightness(.7); }
 .dly-entry .ico.img { box-shadow: none; }
+
+/* ── 卡片升級（js/card.js）── */
+.pz-btn.dot { position: relative; }
+.pz-btn.dot::after { content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #e0473a; box-shadow: 0 0 0 2px rgba(5,8,14,.8); }
+.pz-lv { position: absolute; top: 1px; right: 1px; z-index: 2; padding: 0 3px; border-radius: 6px; font: 700 9px/13px var(--serif, serif); color: #fff; background: rgba(10,10,14,.8); pointer-events: none; }
+.pzr-lvb { position: absolute; left: 1px; top: 1px; z-index: 2; padding: 0 3px; border-radius: 5px; font: 700 9px/12px var(--serif, serif); color: #fff; background: rgba(10,10,14,.8); }
+.pzr-clv { font-size: 12px; color: #9fe8d8; }
+.card-res { display: flex; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; }
+.card-res .ico, .card-next .ico, .card-sk .ico { width: 18px; height: 18px; font-size: 10px; vertical-align: -4px; }
+.card-lv b { font-size: 20px; color: var(--gold2); }
+.card-lv small { color: var(--dim); }
+.card-cmp { margin: 4px auto; border-collapse: collapse; font-size: 13px; }
+.card-cmp th { padding: 1px 8px 1px 0; font-weight: 400; color: var(--dim); text-align: left; }
+.card-cmp td { padding: 1px 4px; text-align: right; font-variant-numeric: tabular-nums; }
+.card-cmp td.up, .card-sk .up { color: #9fe8a0; }
+.card-next { font-size: 13px; line-height: 1.6; }
+.card-lack { color: #ff8a8a; }
+.card-hint { color: #ffd36a !important; }
+.card-sk { margin: 6px 0; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.05); text-align: left; }
+.card-sk p { margin: 2px 0; font-size: 12px; line-height: 1.5; }
+.card-sk em { margin-right: 4px; font-style: normal; color: var(--gold2); }
+.ga-cur .ga-core { width: 18px; height: 18px; font-size: 10px; }
+.pzr-acts .pz-btn { white-space: nowrap; padding: 4px 8px; }

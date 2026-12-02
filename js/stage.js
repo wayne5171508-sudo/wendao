@@ -230,7 +230,7 @@ const Stage = {
         ${S.d.root ? `<button class="pz-btn pzm-break${S.full() ? ' ready' : ''}" id="pzmBreak">突破${this.d.ovf >= 1 ? `<small>溢 ${U.fmt(this.d.ovf)}</small>` : ''}</button>` : ''}
         <div class="pzm-sta" id="pzmSta"></div>${this.chBtn(-1)}${this.chBtn(1)}</div>
       <div class="pzm-scroll${C.cover ? ' cover' : ''}" id="pzmScroll" style="background-image:${C.cover ? `linear-gradient(rgba(8,10,14,.25),rgba(8,10,14,.1) 40%,rgba(8,10,14,.3)),url(${C.cover})` : C.id === 1 && pzHas('ch1_bg') ? 'linear-gradient(rgba(8,10,14,.15),rgba(8,10,14,.3)),url(assets/map/ch1_bg.webp)' : `linear-gradient(rgba(8,10,14,.55),rgba(8,10,14,.75)),url(${C.bg[0]})`}"><div class="pzm-path"${C.hue ? ` style="--hue:${C.hue}deg"` : ''}>${nodes.join('')}</div></div>
-      ${DEV && STA_CFG.devRefill ? `<div class="pzm-devbox" id="pzmDev"><div class="pzm-devm hidden"><button data-dev="sta">體力回滿</button><button data-dev="lv">${S.d.lv >= 6 ? '切回築基' : '直接設成結丹'}</button><button data-dev="un">解鎖到 2-10</button></div><button class="pzm-dev" data-dev="t">DEV</button></div>` : ''}
+      ${DEV && STA_CFG.devRefill ? `<div class="pzm-devbox" id="pzmDev"><div class="pzm-devm hidden"><button data-dev="sta">體力回滿</button><button data-dev="lv">${S.d.lv >= 6 ? '切回築基' : '直接設成結丹'}</button><button data-dev="un">解鎖到 2-10</button><button data-dev="core">+靈核 1000</button><button data-dev="stone">+靈石 100 萬</button></div><button class="pzm-dev" data-dev="t">DEV</button></div>` : ''}
       ${typeof Gacha !== 'undefined' && PzStory.gachaOpen() ? '<button class="pzm-gacha" id="pzmGacha" aria-label="抽卡"><i></i><b>抽卡</b></button>' : ''}
       ${typeof Gacha !== 'undefined' ? `<button class="pzm-gacha pzm-daily${this.dailyInfo().can ? ' dot' : ''}" id="pzmDaily" aria-label="每日簽到">${gIco('ui', 'icon_sign_entry')}<b>簽到</b></button>` : ''}
       <div class="pz-rotate"><b>請將手機轉為直式</b><small>轉珠關卡只支援直式畫面</small></div>
@@ -292,6 +292,7 @@ const Stage = {
     if (!DEV || !k) return;
     if (k === 't') { box.querySelector('.pzm-devm').classList.toggle('hidden'); return; }
     if (k === 'sta') { this.refill(); this.staHud(); this.toast('體力已補滿'); return; }
+    if (k === 'core' || k === 'stone') { S.add(k, k === 'core' ? 1000 : 1e6); S.save(); if (UI.hud) UI.hud(); this.toast(k === 'core' ? '靈核 +1000' : '靈石 +100 萬'); return; }
     if (k === 'lv') {   // 結丹 lv 6 ↔ 切回原本的築基境界（沒記錄就築基初期 lv 3）
       if (S.d.lv >= 6) S.d.lv = this.devLv0 != null && this.devLv0 < 6 ? this.devLv0 : 3; else { this.devLv0 = S.d.lv; S.d.lv = 6; }
       S.save(); this.showMap(this.ch.id); this.toast('境界：' + lvName(S.d.lv)); return;
@@ -320,7 +321,7 @@ const Stage = {
       ${st.first ? `<p class="pzm-rw${rec.c ? ' done' : ''}"><b>${rec.c ? '首通・已領' : '首通'}</b>${this.rwPreview(st.first)}</p>` : ''}
       <p class="c note">進場體力 ${st.cost}・${st.loseRefund ? `失敗退 ${Math.floor(st.cost * st.loseRefund)}` : '失敗不退'}・目前 ${this.sta()} / ${STA_CFG.max}${can ? `<br>掃蕩每次 ${cost} 體力${left === Infinity ? '' : `・今日剩 ${left} 次`}` : `<br>${SWEEP_CFG.needStars} 星通關後可掃蕩`}</p>`;
     const btns = [[`出戰（${st.cost}）`, () => { this.closePanel(); this.play(id); }, 'go', !this.lvOk(st)]];
-    if (typeof Roster !== 'undefined') btns.push(['編隊', () => Roster.editor(() => this.detail(id))]);
+    if (typeof Roster !== 'undefined') btns.push(['編隊', () => Roster.editor(() => this.detail(id)), typeof Card !== 'undefined' && Card.dot() ? 'dot' : '']);   // 紅點：隊上戰友可升級或突破
     if (can) {
       btns.push([`掃蕩 ×1`, () => this.doSweep(id, 1), '', left <= 0]);
       btns.push([`掃蕩 ×${B}`, () => this.doSweep(id, B), '', left <= 0]);

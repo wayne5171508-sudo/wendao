@@ -162,9 +162,9 @@ const Mine = {
   onWin() {
     const d = Bonus.d, firstClear = !d.mFirst, add = MINE_CFG.stone + (firstClear ? MINE_CFG.first : 0);
     this.today(); d.mN++; d.mFirst = 1;
-    S.add('stone', add); const bonus = Bonus.apply(add, 'mine'); S.save();
+    S.add('stone', add); const bonus = Bonus.apply(add, 'mine'), core = CARD_CFG.core.mine; S.add('core', core); S.save();   // 靈核不吃放送
     if (typeof UI !== 'undefined' && UI.hud) UI.hud();
-    return { got: 1, newStars: firstClear ? 1 : 0, all: 1, firstClear, first: firstClear ? { stone: MINE_CFG.first, exp: 0, items: {} } : null, rw: { stone: add, bonus, exp: 0, items: {}, mineDay: d.mN } };
+    return { got: 1, newStars: firstClear ? 1 : 0, all: 1, firstClear, first: firstClear ? { stone: MINE_CFG.first, exp: 0, items: {} } : null, rw: { stone: add, bonus, exp: 0, items: { core }, mineDay: d.mN } };
   },
   detail() {
     if (!this.open()) { Stage.toast('通過青冥宗三場試劍後開放'); return; }
@@ -176,7 +176,7 @@ const Mine = {
       <p class="pzm-rw"><b>獎勵</b>${Stage.rwText({ stone: MINE_CFG.stone, exp: 0, items: {} })}</p>
       <p class="pzm-rw${first ? '' : ' done'}"><b>${first ? '首通' : '首通・已領'}</b>${Stage.rwText({ stone: MINE_CFG.first, exp: 0, items: {} })}</p>
       <p class="c note">進場體力 ${st.cost}・失敗不退・放送加成最高 ×${MINE_BONUS_CAP}<br>今日破關 ${n} / ${MINE_CFG.daily}・體力 ${Stage.sta()} / ${STA_CFG.max}</p>`,
-    [[`出戰（${st.cost}）`, () => { Stage.closePanel(); this.play(); }, 'go', n >= MINE_CFG.daily], ...(typeof Roster !== 'undefined' ? [['編隊', () => Roster.editor(() => this.detail())]] : []), ['關閉', () => Stage.closePanel()]]);
+    [[`出戰（${st.cost}）`, () => { Stage.closePanel(); this.play(); }, 'go', n >= MINE_CFG.daily], ...(typeof Roster !== 'undefined' ? [['編隊', () => Roster.editor(() => this.detail()), typeof Card !== 'undefined' && Card.dot() ? 'dot' : '']] : []), ['關閉', () => Stage.closePanel()]]);
   },
 };
 
