@@ -241,7 +241,7 @@ const Puzzle = {
       </div>
       <div class="pz-team${T.some((m) => m.guest) ? ' n6' : ''}"><div class="pz-combo" id="pzCombo"></div>${T.map((m, i) => `<button class="pz-mem${m.id === 'mate' ? ' mate' : ''}${m.guest ? ' guest' : ''}" data-m="${i}" style="--c:${PZ_EL[m.el].c};--d:${PZ_EL[m.el].d}">
           <span class="pz-face">${m.img ? `<img${m.port ? ' class="port"' : ''} src="${m.img}" alt="" onerror="this.remove()">` : ''}<em>${m.short.slice(-2)}</em>${pzElI(m.el, 'pz-eli')}</span>
-          <span class="pz-sk"></span><small>${m.pos === '隊員' ? m.short.slice(0, 4) : m.pos}</small></button>`).join('')}</div>
+          ${m.clv ? `<b class="pz-lv">Lv${m.clv}</b>` : ''}<span class="pz-sk"></span><small>${m.pos === '隊員' ? m.short.slice(0, 4) : m.pos}</small></button>`).join('')}</div>
       <div class="pz-hp team"><i id="pzTHp"></i><span id="pzTHpT"></span><b class="pz-tst" id="pzTSt"></b></div>
       <div class="pz-timer"><b class="pz-tmi"></b><i id="pzTm"></i></div>
       <div class="pz-boardwrap"><canvas id="pzCv"></canvas><canvas class="pz-lift" id="pzLift"></canvas><div class="pz-hint" id="pzHint">按住珠子拖曳換位，放開或 ${this.mt()} 秒到就結算</div></div>

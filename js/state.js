@@ -11,7 +11,7 @@ const S = {
     return {
       ver: 2, created: Date.now(), last: Date.now(),
       lv: 0, exp: 0, root: null, grade: null,
-      inv: { stone: 50, herb_q: 2, herb_c: 2, p_heal: 1 },
+      inv: { stone: 50, herb_q: 2, herb_c: 2, p_heal: 1, core: 0 },
       arts: {}, weapons: {}, wslot: [null, null], fabao: {}, fslot: null, quests: {},
       bonus: { atk: 0, hp: 0 },
       cleared: {}, unlocked: { sect: false, village: false, wild: false, realm: false },

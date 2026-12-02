@@ -60,10 +60,11 @@ const Daily = {
     if (b.stone) S.add('stone', b.stone);
     if (b.ticket) Gacha.d.ticket += b.ticket;
     if (b.fang) { Bonus.d.tk += b.fang; Bonus.save(); }
+    if (b.core) S.add('core', b.core);
     S.save();
     return b;
   },
-  rwText(r) { return [r.stone && `靈石 +${U.fmt(r.stone)}`, r.ticket && `仙緣券 +${r.ticket}`, r.fang && `放送券 +${r.fang}`].filter(Boolean).join('、'); },
+  rwText(r) { return [r.stone && `靈石 +${U.fmt(r.stone)}`, r.ticket && `仙緣券 +${r.ticket}`, r.fang && `放送券 +${r.fang}`, r.core && `靈核 +${r.core}`].filter(Boolean).join('、'); },
 
   // ───────── 面板 ─────────
   panel() {

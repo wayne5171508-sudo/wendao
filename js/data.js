@@ -81,6 +81,7 @@ const ITEMS = {
   herb_b:  { name: '玄冰芝', color: '#8fd3ff', desc: '生於陰寒之地，野外才有。' },
   herb_l:  { name: '紫雷藤', color: '#b98cff', desc: '天雷淬鍊的奇藤，只見於秘境。' },
   scroll:  { name: '功法殘卷', color: '#e8dcc0', desc: '參悟新功法所需。' },
+  core:    { name: '靈核', color: '#7fe0d0', desc: '凝聚靈力的晶核，戰友升級、突破、技能升級所需。' },
   ore:     { name: '玄鐵', color: '#a9b4c2', desc: '煉器與兵器突破的基礎材料。' },
   star:    { name: '星辰砂', color: '#ffd9a0', desc: '秘境深處的星輝結晶，高階兵器突破必需。' },
   p_qi:    { name: '聚氣丹', color: '#9fe8ff', desc: '立即獲得當前境界三成的修為。', pill: true },

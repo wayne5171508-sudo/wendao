@@ -27,6 +27,6 @@ const DAILY_TASK_CFG = {
   boxes: [
     { at: 40,  stone: 1000, ico: 'daily_chest_1' },
     { at: 70,  ticket: 1, ico: 'daily_chest_2' },
-    { at: 100, stone: 2000, fang: 1, ico: 'daily_chest_3' },
+    { at: 100, stone: 2000, fang: 1, core: 10, ico: 'daily_chest_3' },   // core＝靈核（卡片升級，js/card-cfg.js）
   ],
 };
