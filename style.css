@@ -1225,7 +1225,11 @@ body.pz-on #app, body.pz-on #stagingTag { visibility: hidden; }
 .pzm-stars i.on { color: #ffd76a; }
 .pzm-node.lock .pzm-stars { visibility: hidden; }
 .pzm-node small { margin-top: 1px; padding: 1px 6px; font-size: 12px; white-space: nowrap; background: rgba(0,0,0,.55); border-radius: 8px; }
-.pzm-dev { position: absolute; right: 10px; bottom: calc(10px + var(--safe-b, 0px)); width: auto !important; padding: 4px 10px; font-size: 12px; color: #ffd0a0; background: rgba(5,8,14,.75); border: 1px dashed rgba(255,160,90,.6); border-radius: 4px; }
+.pzm-devbox { position: absolute; left: 6px; bottom: calc(10px + var(--safe-b, 0px)); z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.pzm-dev, .pzm-devm button { width: auto !important; padding: 4px 10px; font-size: 12px; color: #ffd0a0; background: rgba(5,8,14,.85); border: 1px dashed rgba(255,160,90,.6); border-radius: 4px; }
+.pzm-devm { display: flex; flex-direction: column; gap: 4px; }
+.pzm-devm.hidden { display: none; }
+.pzm-devm button { padding: 7px 12px; font-size: 13px; }
 #pzMap > .pz-toast { width: auto; }
 .pzm-waves, .pzm-starlist { list-style: none; margin: 6px 0; padding: 0; font: 13px/1.6 var(--serif); }
 .pzm-waves li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
@@ -1307,6 +1311,12 @@ body.pz-on #app, body.pz-on #stagingTag { visibility: hidden; }
 .pz-fx.fx-combo, .pz-fx.fx-comboUp, .pz-fx.fx-time, .pz-fx.fx-convert { height: 95%; }   /* 正方形特效圖 */
 .pzm-break { flex: none; display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 44px; padding: 3px 8px !important; font-size: 14px; }
 .pzm-break small { font-size: 9px; color: #ffd76a; }
+.pzm-top { position: relative; z-index: 5; }
+.pzm-ch { position: absolute; top: calc(100% + 6px); padding: 4px 10px; border: 1px solid var(--goldline); border-radius: 14px; background: rgba(5,8,14,.72); color: var(--gold2); font-family: var(--brush); font-size: 13px; line-height: 1.2; box-shadow: 0 2px 6px rgba(0,0,0,.5); }   /* 章節切換：掛在標題列下緣，不佔標題寬 */
+.pzm-ch.prev { left: 8px; } .pzm-ch.next { right: 8px; }
+.pzm-scroll.cover { background-size: cover !important; background-position: 50% 100% !important; background-attachment: scroll !important; }   /* 章節封面（直式單張）：固定當底，不跟路徑捲動 */
+.pzm-ch.lock { opacity: .4; }
+.pzm-path[style*="--hue"] .pzm-node b { filter: hue-rotate(var(--hue)) saturate(.85); }   /* 第二章起：節點沿用第一章樣式，換冷色 */
 .pzm-break.ready { color: #fff3d6; border-color: var(--gold); background: linear-gradient(#8a3a1e, #5a1e10); animation: pzmPulse 1.4s infinite; }
 /* Combo 字放在隊員卡列（盤面上緣與敵人區之間），不蓋敵人名字與血條 */
 .pz-team { position: relative; }
@@ -1659,6 +1669,10 @@ button.st-opt.sel { border-color: var(--gold2); background: rgba(242,220,148,.14
 
 /* ── 劇情流程（js/pz-story.js）：戰友招募與抽卡解鎖對話、道侶欄位 ── */
 .pz-mem.mate { grid-column: 5; }
+.pz-team.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }   /* 臨時助戰：第 6 格（PZ_STORY.guest） */
+.pz-mem.guest { grid-column: 6; border-style: dashed; }
+.pz-team.n6 .pz-face { width: min(50px, 12.5vw, 7vh); }
+.pz-team.n6 .pz-sk { padding: 2px 3px; font-size: 10px; }
 .pzr-card.mate.blank { border-style: dashed; opacity: .55; }
 .pzr-card.mate.off .pzr-face { filter: grayscale(.8) brightness(.7); }
 .pzr-stale { color: #ffb36a; font-weight: 700; }
@@ -1680,7 +1694,6 @@ button.st-opt.sel { border-color: var(--gold2); background: rgba(242,220,148,.14
 .pzm-gacha b { font-size: 11px; letter-spacing: 1px; }
 .pzm-daily { bottom: calc(66px + var(--safe-b, 0px)); }
 .pzm-daily i, .pa-icon_gacha_entry .pzm-daily i { font-size: 16px; }
-.pzm-dev { right: auto; left: 6px; }
 /* 矮螢幕標題：入道／續緣往上，「新的修行」不被左下「雲端登入」蓋住 */
 @media (max-height: 640px) and (orientation: portrait) { .tbtns { bottom: calc(10% + 44px + var(--safe-b)); } }
 /* 超級大放送（js/bonus.js）：頂列下方置中的倍率與倒數；沒圖時 gIco 退回「放」字圓球 */

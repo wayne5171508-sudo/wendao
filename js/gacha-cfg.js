@@ -7,7 +7,7 @@ const GACHA_CFG = {
   // 卡池：主角與道侶不進卡池；同稀有度內平均（劇情戰友結識前排除，見 Gacha.poolOf）
   pool: {
     SSR: ['xuanqiong', 'litianjue', 'zhuji', 'suningxue'],
-    SR:  ['luqingchuan', 'langye', 'suhongyu', 'tianjizi'],
+    SR:  ['luqingchuan', 'langye', 'suhongyu', 'tianjizi', 'honglin'],   // 紅綾：2-10 首通後才進池（PzStory.locked）
     R:   ['linzhao', 'bairuoshui', 'youyao', 'tieyue'],
   },
   rates: { SSR: 0.03, SR: 0.17, R: 0.80 },   // 基礎機率
