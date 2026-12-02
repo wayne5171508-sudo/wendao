@@ -266,12 +266,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 .cutin::before { content: ""; position: absolute; left: -10%; right: -40%; top: 28%; bottom: 18%; background: linear-gradient(90deg, rgba(5,8,14,0), rgba(5,8,14,.55) 30%, rgba(5,8,14,0)); border-top: 1px solid var(--c); border-bottom: 1px solid var(--c); transform: skewY(-6deg); }
 .cutin img { position: relative; height: 100%; filter: drop-shadow(0 0 18px var(--c)); }
 @keyframes cutin { 0% { opacity: 0; transform: translateX(-40%); } 18% { opacity: 1; transform: translateX(0); } 70% { opacity: 1; transform: translateX(4%); } 100% { opacity: 0; transform: translateX(10%); } }
-/* 劍氣橫掃：新月形光弧（只用漸層與遮罩，不用圖），由 Battle.qiSweep 以 transform/opacity 推向妖物 */
-.qi-sweep { position: absolute; width: 120px; height: 120px; z-index: 4; pointer-events: none; border-radius: 50%; opacity: 0; mix-blend-mode: screen; will-change: transform, opacity;
-  background: radial-gradient(closest-side, transparent 55%, color-mix(in srgb, var(--c) 70%, transparent) 64%, #fff 70%, var(--c) 75%, transparent 86%);
-  /* 弧口朝 +x（行進方向）：conic 由上方順時針量角，90deg 為右 */
-  -webkit-mask-image: conic-gradient(transparent 0 25deg, #000 55deg 125deg, transparent 155deg); mask-image: conic-gradient(transparent 0 25deg, #000 55deg 125deg, transparent 155deg); }
-[data-fx="high"] .qi-sweep:not(.ghost) { filter: drop-shadow(0 0 8px var(--c)); }
 .hero-b.yi img { filter: drop-shadow(0 0 16px #ffcf7a) drop-shadow(0 6px 14px rgba(0,0,0,.7)); }
 
 /* ───── 兵器：五階顏色與邊框（白、綠、藍、紫金、赤金） ───── */
@@ -503,10 +497,16 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 .bt-dark { position: absolute; inset: 0; background: #05040c; opacity: 0; transition: opacity 1.6s; pointer-events: none; }
 .bt-dark.on { opacity: .55; }
 .bt-cloud { position: absolute; left: -15%; right: -15%; top: 0; height: 62%; opacity: 0; transform: translateY(-55%); transition: transform 1.8s cubic-bezier(.2,.7,.3,1), opacity 1.4s; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); pointer-events: none; }
-.bt-cloud img { width: 100%; height: 100%; object-fit: cover; animation: swirl 40s linear infinite; transform-origin: 50% 45%; }
+/* 雷雲不旋轉：兩層同圖，前層呼吸＋極慢飄移，後層放大 1.15 倍反向慢飄，錯開相位做出雲層流動的深度 */
+.bt-cloud img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: cloudBreath 3.6s ease-in-out infinite alternate, cloudDrift 9s ease-in-out infinite alternate; }
+.bt-cloud img.l2 { opacity: .5; transform: scale(1.15); animation: cloudBreath2 4.4s ease-in-out -2.2s infinite alternate, cloudDrift2 12s ease-in-out -6s infinite alternate; }
+@keyframes cloudBreath { from { opacity: .75; } to { opacity: 1; } }
+@keyframes cloudBreath2 { from { opacity: .4; } to { opacity: .5; } }
+@keyframes cloudDrift { from { transform: translate(-8px, -3px); } to { transform: translate(8px, 3px); } }
+@keyframes cloudDrift2 { from { transform: scale(1.15) translate(7px, 2px); } to { transform: scale(1.15) translate(-7px, -2px); } }
 .bt-cloud.on { opacity: 1; transform: translateY(0); }
 .bt-cloud.clear { opacity: 0; transform: translateY(-40%) scale(1.3); transition-duration: 1.2s; }
-.bt-core { position: absolute; left: 50%; top: 42%; width: 40%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff, rgba(214,190,255,.7) 25%, transparent 65%); mix-blend-mode: screen; opacity: 0; }
+.bt-core { position: absolute; left: 50%; top: 42%; width: 40%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff, rgba(214,190,255,.7) 25%, transparent 65%); opacity: 0; }
 .bt-cloud.warn .bt-core { animation: core .5s ease-in; }
 @keyframes core { 0% { opacity: 0; } 30% { opacity: .9; } 45% { opacity: .2; } 70% { opacity: 1; } 100% { opacity: .6; } }
 .bt-warn { position: absolute; width: 150px; height: 46px; transform: translate(-50%, -50%) scale(2.2); border: 3px solid #ff3b3b; border-radius: 50%; box-shadow: 0 0 14px #ff3b3b, inset 0 0 10px rgba(255,60,60,.6); opacity: 0; pointer-events: none; }
@@ -522,6 +522,10 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 @keyframes impact { 0% { opacity: 0; transform: translate(-50%, -50%) scale(calc(var(--s) * .6)); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(var(--s)); } }
 #scene.bt-hit::before { content: ""; position: absolute; inset: 0; z-index: 4; background: #fff; pointer-events: none; animation: btHit .35s ease-out forwards; }
 @keyframes btHit { 0% { opacity: 0; } 10% { opacity: .55; } 100% { opacity: 0; } }
+.bt-zap { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; overflow: visible; }   /* 背景閃電：疊在雷劫狀態列（z-index 5）之上 */
+.bt-zap polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.bt-zap .g { stroke: rgba(140,110,255,.55); filter: drop-shadow(0 0 8px #8f6bff); } .bt-zap .m { stroke: #cdbfff; } .bt-zap .c { stroke: #fff; }
+[data-fx="low"] .bt-zap .g, [data-fx="off"] .bt-zap .g { filter: none; }
 .bt-bolt, .bt-impact { z-index: 5; }   /* 雷雲、天雷、落點圖已去黑底（*_alpha.webp），不用 screen：.bt-cloud 有 transform 會把 screen 隔開，黑底整塊蓋住背景 */   /* 天雷疊在白閃之上 */
 .bt-shield { position: absolute; transform: translate(-50%, -50%) scale(.6); opacity: 0; border-radius: 50%; border: 2px solid rgba(143,240,216,.75); background: radial-gradient(ellipse, rgba(143,240,216,.06) 40%, rgba(143,240,216,.25)); box-shadow: 0 0 22px rgba(143,240,216,.5), inset 0 0 18px rgba(143,240,216,.35); transition: transform .6s, opacity .6s; pointer-events: none; --crack: 0; }
 .bt-shield.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -973,8 +977,6 @@ body.busy { cursor: progress; }   /* 戰鬥進場前預載中 */
 .hfig > img.sway { position: absolute; left: 0; top: 0; width: 100%; height: 100%; filter: none !important; pointer-events: none; transform-origin: var(--o); animation: clothSway 3s ease-in-out infinite; }
 @keyframes clothSway { 0%, 100% { transform: rotate(calc(-0.8deg * var(--sa))) skewX(calc(-1deg * var(--sa))); } 50% { transform: rotate(calc(0.8deg * var(--sa))) skewX(calc(1deg * var(--sa))); } }
 .hero-b.atk img.sway, .hero-b.hurt img.sway, [data-fx="off"] .hfig > img.sway { display: none; }
-/* 劍氣光弧圖（assets/cast/arc.webp、assets/cast_yunxi/arc.webp）到位時取代 CSS 光弧，沿用同一段橫掃動畫 */
-.qi-sweep.img { width: 200px; height: 112px; border-radius: 0; background: center / contain no-repeat; -webkit-mask-image: none; mask-image: none; }   /* 原圖 16:9 黑底，靠 screen 混合去黑 */
 /* B2 機緣頁池名：位置由 UI.draw() 量 HUD 底部後設定（這裡的 top 只是量到之前的預設值）；320 寬字級再縮 */
 .banner.gpool { top: calc(max(10px, env(safe-area-inset-top)) + 70px); }
 .banner.gpool b { font-size: clamp(28px, 8vw, 46px); }

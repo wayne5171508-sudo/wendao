@@ -56,13 +56,13 @@ const Battle = {
     const R = REGIONS.find((r) => r.id === rid), w = S.wMain(), pose = battlePose(w);
     const srcs = [Char.path(HERO_SWORD[pose.stance].img), w && W_IMG(w.id), ...R.stages[idx].waves.map((m) => `assets/mon/${MONSTERS[m.replace('*', '')].img}.webp`)];
     const dec = (src) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); };
-    const arc = this.arcSrc(); this.arcOk = null;
-    const arcDec = arc ? (() => { const im = new Image(); im.src = arc; return im.decode().then(() => (this.arcOk = arc), () => {}); })() : 0;
+    const arc = this.arcSrc(); delete FX.sprImg.qiArc;
+    const arcDec = arc && typeof Knock !== 'undefined' ? Knock.load(arc, { round: false, lo: 14 }).then((u) => { const im = new Image(); im.src = u; return im.decode().then(() => (FX.sprImg.qiArc = im)); }).catch(() => {}) : 0;   // 原圖黑底，去黑後給 canvas 劍氣用
     document.body.classList.add('busy');
     return Promise.race([Promise.all([FX.loadSprites(), arcDec, ...srcs.filter(Boolean).map(dec)]), U.wait(3000)]).finally(() => document.body.classList.remove('busy'));
   },
   // 劍氣光弧圖（選用）：assets/cast/arc.webp，女主 assets/cast_yunxi/arc.webp；弧口朝右（行進方向）
-  //  要在素材清單裡、且進場前 decode 成功才用（this.arcOk），否則沿用 CSS 光弧
+  //  要在素材清單裡、且進場前去黑成功才用（FX.sprImg.qiArc），否則 FX.qi 畫新月形光弧
   arcSrc() { const p = ((typeof Char !== 'undefined' && Char.cur().castDir) || 'assets/cast/') + 'arc.webp'; return typeof ASSET_LIST !== 'undefined' && ASSET_LIST.includes(p) ? p : null; },
   // 兵器技能只在達到階級後出現在技能列
   skillList() { return SKILLS.filter((k) => k.wt === undefined || S.skillOpen(k)); },
@@ -168,10 +168,9 @@ const Battle = {
       setTimeout(() => { if (!alive()) return; FX.spr('jianyi', m.x, m.y + 20, { w: 340, ang: -Math.PI / 2, life: 0.9, s0: 1, s1: 1.05, ghosts: 0, alpha: 0.55, hold: 0.3 }); this.dmgMon(h.atk * 2.2, k.color, { big: true }); FX.sparks(m.x, m.y, '#ffd76a', low ? 4 : 16, 340); }, 180);
       FX.text(hp.x, hp.y - 190, '劍意凜然', k.color, 22, 'hero');
     } else if (id === 'jianqi') {
-      // 劍氣橫掃：立繪微前傾 → 青綠劍氣自劍尖旋轉掃向妖物（約 0.4 秒、帶拖影）→ 命中閃光、擴散光環、妖物後退震動
-      const tip = this.swordTip(), swept = this.qiSweep(tip, m, tint); Audio2.play('wave');
-      if (!swept) FX.wave(hp.x, hp.y - 90, m.x, m.y, tint, 0.3);
-      setTimeout(() => { if (!alive()) return; this.dmgMon(h.atk * k.mult, tint); if (!swept) FX.slash(m.x, m.y, 110, -0.5, tint, 0.3); FX.impact(m.x, m.y, false, tint); this.hitFx(m, tint); }, swept ? 380 : 200);   // 刀光素材是固定橘色，有劍氣橫掃時不再疊
+      // 劍氣：立繪微前傾 → 劍尖前聚光 0.15 秒 → 劍氣沿弧線旋轉飛向妖物（殘影＋沿途粒子）→ 命中擴散環、放射線、閃白，妖物閃白後退回彈
+      const tip = this.swordTip(); this.leanAnim(); Audio2.play('wave');
+      FX.qi(tip.x, tip.y, m.x + U.rand(-12, 12), m.y + U.rand(-12, 12), tint, { onHit: () => { if (!alive()) return; this.dmgMon(h.atk * k.mult, tint); this.recoil(tip, m); } });
     } else if (id === 'leifa') {
       // 雷法：全畫面變暗＋雲層閃光 → 0.15 秒後主雷柱劈落 → 環形衝擊波、地面裂痕光、電火花 → 震動與 100ms 定格
       const boost = (1 + 0.15 * (lv - 1)) * (1 + (S.rootFx().thunder || 0)), gy = m.y + 70;
@@ -244,25 +243,11 @@ const Battle = {
       setTimeout(() => els.forEach((el) => el.classList.add('hidden')), 420);
     }
   },
-  // 劍氣橫掃（DOM＋CSS transform/opacity，不用影片）：新月形劍氣自劍尖旋轉擴散飛向妖物，後面跟兩道拖影；強度「關」時回傳 false 走舊的刀光
-  qiSweep(from, to, color) {
-    const lv = FX.level(), host = $('#sceneContent'); if (lv === 'off' || !host || !host.animate) return false;
-    this.leanAnim();
-    const dx = to.x - from.x, dy = to.y - from.y, ang = (Math.atan2(dy, dx) * 180) / Math.PI;
-    const n = lv === 'high' ? 3 : 1;   // 本體＋拖影數
-    for (let i = 0; i < n; i++) {
-      const el = document.createElement('i'); el.className = 'qi-sweep' + (i ? ' ghost' : ''); el.style.setProperty('--c', color);
-      if (this.arcOk) { el.classList.add('img'); el.style.backgroundImage = `url(${this.arcOk})`; }
-      el.style.left = from.x + 'px'; el.style.top = from.y + 'px'; host.appendChild(el);
-      const a = i ? 0.45 / i : 1, tf = (p, s, r) => `translate(-50%,-50%) translate(${dx * p}px,${dy * p}px) rotate(${ang + r}deg) scale(${s})`;
-      el.animate([
-        { transform: tf(0, 0.45, -40), opacity: 0 },
-        { transform: tf(0.25, 0.9, 10), opacity: a, offset: 0.2 },
-        { transform: tf(0.85, 1.5, 70), opacity: a, offset: 0.75 },
-        { transform: tf(1, 1.9, 95), opacity: 0 },
-      ], { duration: 400, delay: i * 45, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'both' }).onfinish = () => el.remove();
-    }
-    return true;
+  // 劍氣命中：妖物閃白 0.1 秒、沿受擊方向後退 4px 再回彈（震動開關關閉時只閃不退）
+  recoil(from, m) {
+    const img = $('#monImg'); if (!img || !img.animate) return;
+    const d = Math.hypot(m.x - from.x, m.y - from.y) || 1, mv = FX.noShake ? 0 : 4, tr = `${((m.x - from.x) / d) * mv}px ${((m.y - from.y) / d) * mv}px`, f = 'brightness(2.6) drop-shadow(0 12px 22px rgba(0,0,0,.7))';
+    img.animate([{ filter: f, translate: '0 0' }, { filter: f, translate: tr, offset: 0.4 }, { translate: '0 0' }], { duration: 250, easing: 'ease-out' });   // 用 translate 屬性，不蓋掉 monIdle 的 transform
   },
   // 施放時立繪微前傾（以腳底為軸），不打斷普攻動作
   leanAnim() {

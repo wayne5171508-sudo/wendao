@@ -234,6 +234,7 @@ const Story = {
     const shield = sc.querySelector('.bt-shield'), warn = sc.querySelector('.bt-warn'), tap = sc.querySelector('#tbTap'), cloud = sc.querySelector('.bt-cloud');
     // 雷雲漸漸壓下、畫面變暗
     sc.querySelector('.bt-dark').classList.add('on'); cloud.classList.add('on'); Audio2.play('roar'); Audio2.loop('meditate', false); Audio2.setMood('trib');   // 雷劫音樂＋雷雲翻湧
+    const stopBolts = this.stormBolts(footX, headY);
     UI.banner(major ? '九霄雷劫' : '小天劫', `${n} 道天雷將至——紅圈收攏時按「渡劫」`);
     requestAnimationFrame(() => shield.classList.add('on'));
     await this.wait(1600);
@@ -261,8 +262,23 @@ const Story = {
       // 後幾道間隔更短
       await this.wait(last ? 1500 : (major ? 1000 - power * 550 : 1100));
     }
-    tap.classList.add('hidden'); warn.classList.remove('go');
+    tap.classList.add('hidden'); warn.classList.remove('go'); stopBolts();
     return 0.3 * (hp - (1 - dmgTotal));   // 不點時加成為 0；點得越準越高
+  },
+  // 雷雲裡的背景落雷：每隔 0.6～1.8 秒一道即時生成的鋸齒閃電（0.12 秒）＋背景閃白（0.25 → 0，0.15 秒）
+  //  起點在狀態列上方，落點在人物頭上隨機偏移；畫在 .bt-zap（SVG，疊在狀態列之上）；回傳停止函式
+  stormBolts(x, headY) {
+    let on = true, id = 0;
+    const sc = $('#sceneContent'), s0 = $('#scene').getBoundingClientRect(), hud = sc.querySelector('.bt-hud'), top = hud ? hud.getBoundingClientRect().top - s0.top : 60;
+    const zap = () => {
+      const segs = FX.zapPath(x + U.rand(-110, 110), U.rand(0, Math.max(2, top - 8)), x + U.rand(-70, 70), headY - U.rand(20, 70));
+      const line = (pts, i) => { const q = pts.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' '), w = i ? 0.5 : 1; return `<polyline class="g" points="${q}" stroke-width="${7 * w}"/><polyline class="m" points="${q}" stroke-width="${3 * w}"/><polyline class="c" points="${q}" stroke-width="${1.4 * w}"/>`; };
+      sc.insertAdjacentHTML('beforeend', `<svg class="bt-zap" width="${s0.width}" height="${s0.height}">${segs.map(line).join('')}</svg>`);
+      const el = sc.lastElementChild; setTimeout(() => el.remove(), 120);
+      FX.add({ k: 'wash', a: 0.25, life: 0.15 });
+    };
+    const next = () => { id = setTimeout(() => { if (!on || !document.querySelector('#sceneContent .bt-cloud')) return; zap(); next(); }, U.rand(600, 1800)); };
+    next(); return () => { on = false; clearTimeout(id); };
   },
   // 一道天雷：天雷圖劈下、全畫面白閃、震動、落點爆發、衝擊波、靈罩裂紋與碎片
   strike(x, cy, headY, power, last, shield, crack, grade) {
@@ -277,6 +293,7 @@ const Story = {
     FX.ring(x, cy + 40, '#e6d6ff', 20, last ? 420 : 220 + power * 120, 0.6, 5);
     FX.burst(x, cy, '#bff4ff', 14 + Math.round(crack * 30), 260, 3, 0.8);   // 靈罩碎片
     shield.style.setProperty('--crack', crack.toFixed(2)); shield.classList.remove('hit'); void shield.offsetWidth; shield.classList.add('hit');
+    if (shield.animate) shield.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)', translate: FX.noShake ? '0 0' : '3px -2px', offset: 0.2 }, { translate: FX.noShake ? '0 0' : '-3px 1px', offset: 0.45 }, { filter: 'brightness(1)', translate: '0 0' }], { duration: 260, easing: 'ease-out' });   // 護體圈受擊：亮度跳一下＋微震（震動開關關閉時只閃不震）
     FX.text(x, cy - 40, { perfect: '渡劫・減傷', good: '稍早・減傷', none: '硬抗' }[grade], grade === 'perfect' ? '#ffe7a0' : grade === 'good' ? '#bff4ff' : '#ff9a9a', grade === 'perfect' ? 24 : 18);
   },
   // 雷劫結束：成功則餘雷消散、雲層散開；失敗則雷光擊倒主角、靈罩碎裂
@@ -300,7 +317,7 @@ const Story = {
     const sc = $('#sceneContent'), stage = sc.querySelector('.hero-stage'), r = stage.getBoundingClientRect(), s0 = $('#scene').getBoundingClientRect();
     const footX = r.left - s0.left + r.width / 2, footY = r.bottom - s0.top - r.height * 0.06, cy = footY - r.height * 0.45;
     const fxp = Char.cur().faxiang, faxiang = fxp && typeof ASSET_LIST !== 'undefined' && ASSET_LIST.includes(fxp) ? fxp : null;   // 該角色的法相圖；沒有就不顯示（不借用別人的）
-    sc.insertAdjacentHTML('afterbegin', '<i class="bt-dark"></i><div class="bt-cloud"><img src="assets/fx/thunder_cloud_alpha.webp" alt=""><i class="bt-core"></i></div>' + (faxiang ? `<img class="bt-faxiang" src="${faxiang}" alt="">` : ''));
+    sc.insertAdjacentHTML('afterbegin', '<i class="bt-dark"></i><div class="bt-cloud"><img class="l2" src="assets/fx/thunder_cloud_alpha.webp" alt=""><img src="assets/fx/thunder_cloud_alpha.webp" alt=""><i class="bt-core"></i></div>' + (faxiang ? `<img class="bt-faxiang" src="${faxiang}" alt="">` : ''));
     stage.insertAdjacentHTML('beforebegin', `<div class="bt-ring" style="left:${footX}px;top:${footY}px"><img src="assets/fx/ring.webp" alt=""></div>`);
     const ring = sc.querySelector('.bt-ring'), fx = sc.querySelector('.bt-faxiang');
     // 一、蓄力
