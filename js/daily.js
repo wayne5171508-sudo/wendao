@@ -8,9 +8,9 @@
 
 const DAILY_KEY = 'wendao_daily_v1';
 Object.assign(ICON_BALL, {
-  daily_entry: ['課', '#ffcf5a'], daily_box: ['寶', '#ffcf5a'],
-  daily_login: ['安', '#9fe8d8'], daily_battle: ['戰', '#ff9a7a'], daily_mine: ['礦', '#3aa58a'],
-  daily_summon: ['召', '#c9a6ff'], daily_cult: ['修', '#f2dc94'], daily_forge: ['器', '#a9b4c2'],
+  daily_main: ['課', '#ffcf5a'], daily_chest_1: ['寶', '#c98a2a'], daily_chest_2: ['寶', '#9fe8ff'], daily_chest_3: ['寶', '#ffcf5a'],
+  daily_login: ['安', '#9fe8d8'], daily_stage: ['戰', '#ff9a7a'], daily_mine: ['礦', '#3aa58a'],
+  daily_summon: ['召', '#c9a6ff'], daily_cultivate: ['修', '#f2dc94'], daily_forge: ['器', '#a9b4c2'],
 });
 
 const Daily = {
@@ -70,7 +70,7 @@ const Daily = {
     const C = DAILY_TASK_CFG, act = this.act(), max = C.boxes[C.boxes.length - 1].at;
     const boxes = C.boxes.map((b) => {
       const s = this.boxState(b);
-      return `<button class="dly-box ${s}" data-box="${b.at}" style="left:${(100 * b.at / max).toFixed(1)}%" ${s === 'done' ? '' : 'disabled'} aria-label="${b.at} 活躍寶箱：${this.rwText(b)}">${gIco('ui', 'daily_box')}<small>${b.at}</small></button>`;
+      return `<button class="dly-box ${s}" data-box="${b.at}" style="left:${(100 * b.at / max).toFixed(1)}%" ${s === 'done' ? '' : 'disabled'} aria-label="${b.at} 活躍寶箱：${this.rwText(b)}">${gIco('ui', b.ico)}<small>${b.at}</small></button>`;
     }).join('');
     const rows = C.tasks.map((t) => {
       const s = this.state(t), p = this.prog(t);
@@ -127,7 +127,7 @@ const Daily = {
     hr0(force);
     const z = document.getElementById('sceneContent');
     if (!z || !document.getElementById('hAct') || !S.d.root || UI.tab !== 'home' || Battle.on || document.getElementById('dlyEntry')) return;
-    z.insertAdjacentHTML('beforeend', `<button class="dly-entry${Daily.ready() ? ' dot' : ''}" id="dlyEntry" aria-label="日課">${gIco('ui', 'daily_entry')}<b>日課</b></button>`);
+    z.insertAdjacentHTML('beforeend', `<button class="dly-entry${Daily.ready() ? ' dot' : ''}" id="dlyEntry" aria-label="日課">${gIco('ui', 'daily_main')}<b>日課</b></button>`);
     document.getElementById('dlyEntry').onclick = () => { Audio2.play('page'); Daily.panel(); };
   };
   // 開著遊戲跨過 0 點：每分鐘檢查一次，換日就重置並刷新紅點
