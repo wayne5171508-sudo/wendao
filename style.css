@@ -1728,3 +1728,30 @@ body.fang-off #fangBar { display: none; }
 }
 /* 章節地圖標題：320 寬兩行標題＋星數時，上緣不被切 */
 @media (max-width: 359px) { .pa-bar_title .pzm-title, .pzm-title { padding-top: 7px; padding-bottom: 4px; justify-content: center; } .pzm-top { min-height: 58px; } }
+
+/* ════════ 每日任務（日課，js/daily.js）════════ */
+.dly-entry { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; background: none; border: 0; color: var(--gold2); font: 400 13px var(--brush); letter-spacing: 1px; text-shadow: 0 1px 3px #000; cursor: pointer; }
+.dly-entry .ico { width: 44px; height: 44px; font-size: 19px; box-shadow: 0 0 10px rgba(255,207,90,.35); }
+.dly-entry.dot::after { content: ''; position: absolute; top: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--cinnabar2); box-shadow: 0 0 0 2px rgba(5,8,14,.8), 0 0 6px var(--cinnabar2); }
+.dly-act { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; padding: 18px 22px 22px 0; }
+.dly-act > b { flex: none; font-family: var(--brush); font-size: 17px; font-weight: 400; color: var(--gold2); white-space: nowrap; }
+.dly-track { position: relative; flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(214,180,110,.35); }
+.dly-track > i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, #c98a2a, #ffcf5a); }
+.dly-box { position: absolute; top: 50%; transform: translate(-50%, -62%); display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; background: none; border: 0; color: var(--dim); font-size: 11px; }
+.dly-box .ico { width: 34px; height: 34px; font-size: 15px; }
+.dly-box.todo .ico { filter: grayscale(.8) brightness(.7); }
+.dly-box.done .ico { animation: dlyPulse 1.2s ease-in-out infinite; box-shadow: 0 0 12px rgba(255,207,90,.8); }
+.dly-box.done small { color: var(--gold2); }
+.dly-box.got { opacity: .45; }
+@keyframes dlyPulse { 50% { transform: scale(1.12); } }
+.li.dly-got { opacity: .55; }
+.dly-got { font-size: 12px; color: #9fe8d8; white-space: nowrap; }
+.li [data-t] { min-width: 64px; }
+.dly-note { text-align: center; line-height: 1.6; }
+.dly-rw { color: var(--gold2); white-space: nowrap; }
+#modal .li[class*="dly-"] h4 { white-space: nowrap; }
+@media (max-width: 359px) {
+  .dly-act { gap: 8px; padding-right: 16px; } .dly-box .ico { width: 28px; height: 28px; font-size: 13px; }
+  #modal .li[class*="dly-"] { gap: 8px; } #modal .li[class*="dly-"] > .ico { width: 32px; height: 32px; font-size: 14px; }
+  #modal .li[class*="dly-"] h4 { font-size: 17px; } .li [data-t] { min-width: 0; }
+}
