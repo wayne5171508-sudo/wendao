@@ -69,6 +69,43 @@ const PZ_MONS = {
       { at: 0.66, name: '第二相', el: 'earth', cd: 3, heavyMult: 2.8, dr: 0.25, banner: ['妖將祭陣', '血陣護身，減傷兩成五，屬性轉為土'] },
       { at: 0.33, name: '第三相', el: 'fire', cd: 2, heavyMult: 2.6, atk: 1.3, leech: 0.25, banner: ['血甲暴怒', '出手加快，以血養血'] },
     ] },
+
+  // ── 第二章・靈脈深處（1202）：基礎數值＝第一章同定位怪 ×1.1 寫死（括號為基準），難度曲線只靠各關 k ──
+  // 只有一相的 phases 用來給整場吸血 leech／減傷 dr（mkFoe 從第一相讀）
+  ch2_fox:      { name: '霧影狐', el: 'water', hp: 1000, atk: 1000, def: 10, cd: 1, img: 'assets/mon/ch2_mon_mist_fox.webp' },   // 閃避型（遊魂）：血低、每回合出手但攻擊壓低
+  ch2_dragon:   { name: '寒潭水蛟', el: 'water', hp: 2200, atk: 1850, def: 33, cd: 2, img: 'assets/mon/ch2_mon_water_dragon.webp' },   // 普通輸出（魔修）
+  ch2_icefish:  { name: '冰鱗魚怪', el: 'water', hp: 2860, atk: 1670, def: 150, cd: 3, img: 'assets/mon/ch2_mon_ice_fish.webp' },   // 高防禦（屍傀，防 55→150）
+  ch2_icefish_elite: { name: '寒潭精英', el: 'water', hp: 6820, atk: 1850, def: 160, cd: 3, img: 'assets/mon/ch2_mon_ice_fish.webp', boss: true,   // 屍傀王
+    heavy: { every: 3, mult: 2.2, name: '冰鱗衝撞' } },
+  ch2_soldier:  { name: '殘甲兵', el: 'metal', hp: 2860, atk: 1670, def: 55, cd: 3, img: 'assets/mon/ch2_mon_armor_soldier.webp' },   // 普通輸出（屍傀）
+  ch2_horse:    { name: '骨馬', el: 'earth', hp: 1800, atk: 2200, def: 30, cd: 2, img: 'assets/mon/ch2_mon_bone_horse.webp' },   // 高攻低血（魔修）
+  ch2_horse_elite: { name: '骨馬統領', el: 'earth', hp: 7150, atk: 2110, def: 44, cd: 2, img: 'assets/mon/ch2_mon_bone_horse.webp', boss: true,   // 魔修護法
+    heavy: { every: 3, mult: 2.2, name: '骨蹄踐踏' } },
+  ch2_bats:     { name: '礦道蝠群', el: 'wood', hp: 1300, atk: 900, def: 20, cd: 1, img: 'assets/mon/ch2_mon_mine_bats.webp', phases: [{ leech: 0.1 }] },   // 低血、每回合出手（妖化靈狼）
+  ch2_guardian: { name: '舊宗門護山石獸', el: 'earth', hp: 4200, atk: 1400, def: 150, cd: 4, img: 'assets/mon/ch2_mon_stone_guardian.webp' },   // 高防高血、出手慢（山精）
+  ch2_guardian_elite: { name: '護山石獸統領', el: 'earth', hp: 8000, atk: 1450, def: 160, cd: 4, img: 'assets/mon/ch2_mon_stone_guardian.webp', boss: true,   // 山精首領
+    phases: [{ dr: 0.15 }] },
+  ch2_puppet:   { name: '傀儡兵', el: 'wood', hp: 2200, atk: 1850, def: 33, cd: 2, img: 'assets/mon/ch2_mon_puppet_soldier.webp',   // 普通輸出（魔修）
+    aoe: { every: 4, mult: 1.2, name: '傀絲亂舞' } },
+  ch2_puppet_elite: { name: '傀儡精英', el: 'wood', hp: 7150, atk: 2110, def: 44, cd: 2, img: 'assets/mon/ch2_mon_puppet_soldier.webp', boss: true,   // 魔修護法
+    heavy: { every: 3, mult: 2.4, name: '絲牽重擊' } },
+  // 2-5 小首領：血量＝1-5 狼王 7000 ×1.5、攻擊 ×1.1
+  ch2_boss_armor: { name: '殘甲將軍', el: 'metal', hp: 10500, atk: 2290, def: 80, cd: 3, img: 'assets/mon/ch2_boss_armor_general.webp', boss: true,
+    heavy: { every: 3, mult: 2.6, name: '斷戟橫掃' },
+    phases: [
+      { name: '第一相', el: 'metal', cd: 3 },
+      { at: 0.5, name: '殘甲重整', dr: 0.25, banner: ['殘甲重整', '甲片重新咬合，減傷兩成五'] },
+      { at: 0.25, name: '困獸', cd: 2, atk: 1.25, banner: ['困獸之鬥', '出手加快，攻勢更猛'] },
+    ] },
+  // 第二章首領：厲蒼（56000／2100）×1.8
+  ch2_boss_puppet: { name: '傀儡師', el: 'wood', hp: 100800, atk: 3780, def: 60, cd: 3, img: 'assets/mon/ch2_boss_puppet_master.webp', boss: true,
+    heavy: { every: 3, mult: 2.8, name: '絲牽萬象' },
+    aoe: { every: 3, mult: 1.5, name: '傀絲橫掃' },
+    phases: [
+      { name: '第一相', el: 'wood', cd: 3 },
+      { at: 0.66, name: '傀儡換身', el: 'metal', cd: 3, dr: 0.2, banner: ['傀儡換身', '絲線纏身，減傷兩成，屬性轉為金'] },
+      { at: 0.33, name: '傀儡反噬', el: 'wood', cd: 2, atk: 1.3, leech: 0.2, banner: ['傀儡反噬', '絲線暴走，出手加快，以血養絲'] },
+    ] },
 };
 
 // ───────── 星級條件（預設，每關可用 stars 覆寫）─────────
@@ -116,5 +153,31 @@ const PZ_CHAPTERS = [
         first: { stone: 200, items: { ore: 8 } } },
       { id: '1-10', big: true, bgm: 'pz_boss', name: '血甲妖將', tip: '建議先突破到築基再挑戰', cost: 10, k: 0.48, loseRefund: 0.5, waves: [['mo', 'kui'], ['mo', 'mo', 'jing'], ['xuejia']], stone: 150, expSec: 300,
         first: { stone: 500, items: { p_break: 1, scroll: 5 } }, stars: [{ t: 'clear' }, { t: 'turns', n: 14 }, { t: 'hp', n: 0.3 }] },
+    ] },
+  // 第二章（1202）：1-10 通關後自動開放（關卡依序解鎖）。cover 章節地圖底圖；hue 地圖節點色相偏移（度）；各關 bg 指定戰鬥背景（沒填用章節 bg）
+  // k 由自動玩家（束搜尋、平均 3 Combo）校準 1202：A 第一章畢業隊 2-1 全勝、2-5 約 65%、2-10 約 5%；完整隊＋道侶 2-10 全勝；2-6～2-10 有紅綾臨時助戰（js/pz-story-cfg.js 的 guest）
+  { id: 2, name: '第二章・靈脈深處', cover: 'assets/map/ch2_cover.webp', hue: 200,
+    bg: ['assets/bg/bg_ch2_mist.webp', 'assets/bg/bg_ch2_pool.webp', 'assets/bg/bg_ch2_sect.webp'],
+    stages: [
+      { id: '2-1', name: '霧隱山道', bg: 'assets/bg/bg_ch2_mist.webp', cost: 7, k: 1.6, waves: [['ch2_fox'], ['ch2_fox', 'ch2_fox'], ['ch2_fox', 'ch2_soldier']], stone: 60, expSec: 120,
+        first: { stone: 120, items: { herb_c: 3 } } },
+      { id: '2-2', name: '寒潭外岸', bg: 'assets/bg/bg_ch2_pool.webp', cost: 7, k: 1.7, waves: [['ch2_dragon'], ['ch2_icefish', 'ch2_dragon'], ['ch2_icefish', 'ch2_icefish', 'ch2_fox']], stone: 65, expSec: 130,
+        first: { stone: 130 } },
+      { id: '2-3', name: '寒潭深處', bg: 'assets/bg/bg_ch2_pool.webp', cost: 7, k: 1.8, waves: [['ch2_icefish', 'ch2_dragon'], ['ch2_dragon', 'ch2_dragon', 'ch2_icefish'], ['ch2_icefish_elite']], stone: 70, expSec: 140,
+        first: { stone: 140, items: { herb_c: 3 } } },
+      { id: '2-4', name: '斷橋古道', bg: 'assets/bg/bg_ch2_mist.webp', cost: 8, k: 1.9, waves: [['ch2_soldier', 'ch2_fox'], ['ch2_soldier', 'ch2_horse'], ['ch2_horse', 'ch2_soldier', 'ch2_soldier'], ['ch2_horse_elite']], stone: 80, expSec: 160,
+        first: { stone: 160 } },
+      { id: '2-5', big: true, bossBgm: true, name: '古戰場入口', tip: '殘甲將軍破甲後減傷，抓時機爆發', bg: 'assets/bg/bg_ch2_battlefield.webp', cost: 8, k: 2.7, waves: [['ch2_soldier', 'ch2_soldier'], ['ch2_horse', 'ch2_soldier'], ['ch2_boss_armor']], stone: 100, expSec: 200,
+        first: { stone: 300, items: { scroll: 3 } }, stars: [{ t: 'clear' }, { t: 'turns', n: 14 }, { t: 'hp', n: 0.3 }] },
+      { id: '2-6', name: '荒原營地', bg: 'assets/bg/bg_ch2_battlefield.webp', cost: 9, k: 1.9, waves: [['ch2_soldier', 'ch2_horse'], ['ch2_horse', 'ch2_horse'], ['ch2_soldier', 'ch2_horse', 'ch2_puppet']], stone: 90, expSec: 180,
+        first: { stone: 200 } },
+      { id: '2-7', name: '廢棄靈礦道', bg: 'assets/bg/bg_ch2_mine.webp', cost: 9, k: 2.0, waves: [['ch2_bats'], ['ch2_bats', 'ch2_guardian'], ['ch2_guardian', 'ch2_bats', 'ch2_bats']], stone: 95, expSec: 190,
+        first: { stone: 200 } },
+      { id: '2-8', name: '礦道深處', bg: 'assets/bg/bg_ch2_mine.webp', cost: 9, k: 1.9, waves: [['ch2_guardian', 'ch2_bats'], ['ch2_puppet', 'ch2_guardian'], ['ch2_puppet', 'ch2_puppet', 'ch2_bats'], ['ch2_guardian_elite']], stone: 105, expSec: 220,
+        first: { stone: 220 } },
+      { id: '2-9', name: '舊宗門山門', bg: 'assets/bg/bg_ch2_sect.webp', cost: 9, k: 2.0, waves: [['ch2_puppet', 'ch2_puppet'], ['ch2_guardian', 'ch2_puppet', 'ch2_puppet'], ['ch2_puppet_elite']], stone: 115, expSec: 250,
+        first: { stone: 250 } },
+      { id: '2-10', big: true, bgm: 'pz_boss', name: '舊宗門祭壇', tip: '建議先突破到結丹再挑戰', bg: 'assets/bg/bg_ch2_sect.webp', cost: 12, k: 0.65, loseRefund: 0.5, waves: [['ch2_puppet', 'ch2_guardian'], ['ch2_puppet', 'ch2_puppet', 'ch2_guardian'], ['ch2_boss_puppet']], stone: 170, expSec: 330,
+        first: { stone: 800, items: { p_break: 1, scroll: 8 } }, stars: [{ t: 'clear' }, { t: 'turns', n: 14 }, { t: 'hp', n: 0.3 }] },
     ] },
 ];

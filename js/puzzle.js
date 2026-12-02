@@ -159,7 +159,7 @@ const Puzzle = {
     this.foes = ids.map((id) => this.mkFoe(id, st.k || 1));
     if (this.base.delay) this.foes.forEach((f) => (f.cd += this.base.delay));   // 隊長技「每波開場倒數 +n」
     const bgs = st.ch.bg, top = this.root.querySelector('.pz-top');
-    top.style.backgroundImage = `url(${bgs[Math.min(bgs.length - 1, last ? 2 : i ? 1 : 0)] || bgs[0]})`;
+    top.style.backgroundImage = `url(${st.bg || bgs[Math.min(bgs.length - 1, last ? 2 : i ? 1 : 0)] || bgs[0]})`;   // 關卡有指定 bg（第二章）就整關用同一張
     const box = this.root.querySelector('#pzFoes');
     box.className = 'pz-foes n' + this.foes.length;
     box.innerHTML = this.foes.map((f, j) => `<div class="pz-foe${f.boss ? ' boss' : ''}" data-f="${j}">
@@ -239,7 +239,7 @@ const Puzzle = {
         <div class="pz-foes" id="pzFoes"></div>
         <div class="pz-fl" id="pzFl"></div>
       </div>
-      <div class="pz-team"><div class="pz-combo" id="pzCombo"></div>${T.map((m, i) => `<button class="pz-mem${m.id === 'mate' ? ' mate' : ''}" data-m="${i}" style="--c:${PZ_EL[m.el].c};--d:${PZ_EL[m.el].d}">
+      <div class="pz-team${T.some((m) => m.guest) ? ' n6' : ''}"><div class="pz-combo" id="pzCombo"></div>${T.map((m, i) => `<button class="pz-mem${m.id === 'mate' ? ' mate' : ''}${m.guest ? ' guest' : ''}" data-m="${i}" style="--c:${PZ_EL[m.el].c};--d:${PZ_EL[m.el].d}">
           <span class="pz-face">${m.img ? `<img${m.port ? ' class="port"' : ''} src="${m.img}" alt="" onerror="this.remove()">` : ''}<em>${m.short.slice(-2)}</em>${pzElI(m.el, 'pz-eli')}</span>
           <span class="pz-sk"></span><small>${m.pos === '隊員' ? m.short.slice(0, 4) : m.pos}</small></button>`).join('')}</div>
       <div class="pz-hp team"><i id="pzTHp"></i><span id="pzTHpT"></span><b class="pz-tst" id="pzTSt"></b></div>
@@ -620,7 +620,7 @@ const Puzzle = {
     if (f.boss && (this.stage.bossBgm || this.bgmKey() === 'pz_boss') && typeof Audio2 !== 'undefined') Audio2.bgm('pz_boss');   // 首領曲關卡換相時確保在播首領曲（同曲略過、不重播）；其他關卡換相不換曲，也不播合成 roar
     const el = this.foeEl(f);
     if (el) { el.classList.toggle('warded', f.dr > 0); el.classList.toggle('enrage', np === P.length - 1 && np > 0 && !!(ph.atk || ph.leech)); }
-    if (f.boss) { const bgs = this.stage.ch.bg; this.root.querySelector('.pz-top').style.backgroundImage = `url(${bgs[Math.min(bgs.length - 1, np)] || bgs[0]})`; }
+    if (f.boss && !this.stage.bg) { const bgs = this.stage.ch.bg; this.root.querySelector('.pz-top').style.backgroundImage = `url(${bgs[Math.min(bgs.length - 1, np)] || bgs[0]})`; }
     return true;
   },
   foeCd(f) { return (f.ph && f.ph.cd) || f.M.cd; },
@@ -918,7 +918,7 @@ const Puzzle = {
     b.className = 'region'; b.id = 'pzEntry';
     b.style.cssText = pzHas('entry_pz') ? 'background-image:linear-gradient(90deg,rgba(5,8,14,.72),rgba(5,8,14,.15) 70%),url(assets/ui/entry_pz.webp);background-position:50% 50%' : `background-image:url(${PZ_CHAPTERS[0].bg[0]});background-position:${PZ_ART.bgPos}`;
     b.innerHTML = `<h4>轉珠關卡</h4><p>${PZ_CHAPTERS[0].name}</p><span class="prog">體力 ${Stage.sta()} / ${STA_CFG.max}</span>`;
-    b.onclick = () => Stage.showMap(1);
+    b.onclick = () => Stage.showMap();
     t.after(b);
   };
 }
@@ -928,9 +928,9 @@ if (typeof DEV !== 'undefined' && DEV) {
   const _title = Game.title;
   Game.title = function () {
     _title.apply(this, arguments);
-    const b = document.createElement('button'); b.className = 't-imp t-pz'; b.textContent = '轉珠關卡'; b.onclick = () => Stage.showMap(1);
+    const b = document.createElement('button'); b.className = 't-imp t-pz'; b.textContent = '轉珠關卡'; b.onclick = () => Stage.showMap();
     const s = $('#sceneContent'); if (s) s.appendChild(b);
   };
   // 網址帶 &pz 直接開章節地圖
-  if (/[?&]pz(=|&|$)/.test(location.search)) addEventListener('load', () => setTimeout(() => Stage.showMap(1), 50));
+  if (/[?&]pz(=|&|$)/.test(location.search)) addEventListener('load', () => setTimeout(() => Stage.showMap(), 50));
 }

@@ -177,7 +177,10 @@ const Stage = {
 
   // ════════ 章節地圖 ════════
   mapOn: false,
-  showMap(ch = 1) {
+  // 最新解鎖的章節（最後一個已開放關卡所在章）
+  latestCh() { const s = [...PZ_STAGES].reverse().find((x) => this.open(x)); return s ? s.ch.id : 1; },
+  showMap(ch) {
+    ch = ch || this.latestCh();
     this.ch = PZ_CHAPTERS.find((c) => c.id === ch) || PZ_CHAPTERS[0];
     let el = document.getElementById('pzMap');
     if (!el) { el = document.createElement('div'); el.id = 'pzMap'; document.body.appendChild(el); }
@@ -224,8 +227,8 @@ const Stage = {
     this.el.innerHTML = `<div class="pzm-top"><button class="pz-btn" id="pzmBack" aria-label="返回">返</button>
         <div class="pzm-title"><b>${C.name.split('・').map((t) => `<span>${t}</span>`).join('<i>・</i>')}</b><small>★ ${total} / ${list.length * 3}</small></div>
         ${S.d.root ? `<button class="pz-btn pzm-break${S.full() ? ' ready' : ''}" id="pzmBreak">突破${this.d.ovf >= 1 ? `<small>溢 ${U.fmt(this.d.ovf)}</small>` : ''}</button>` : ''}
-        <div class="pzm-sta" id="pzmSta"></div></div>
-      <div class="pzm-scroll" id="pzmScroll" style="background-image:${C.id === 1 && pzHas('ch1_bg') ? 'linear-gradient(rgba(8,10,14,.15),rgba(8,10,14,.3)),url(assets/map/ch1_bg.webp)' : `linear-gradient(rgba(8,10,14,.55),rgba(8,10,14,.75)),url(${C.bg[0]})`}"><div class="pzm-path">${nodes.join('')}</div></div>
+        <div class="pzm-sta" id="pzmSta"></div>${this.chBtn(-1)}${this.chBtn(1)}</div>
+      <div class="pzm-scroll${C.cover ? ' cover' : ''}" id="pzmScroll" style="background-image:${C.cover ? `linear-gradient(#0b121c 0,#0b121c 24%,rgba(8,10,14,.1) 40%,rgba(8,10,14,.3)),url(${C.cover})` : C.id === 1 && pzHas('ch1_bg') ? 'linear-gradient(rgba(8,10,14,.15),rgba(8,10,14,.3)),url(assets/map/ch1_bg.webp)' : `linear-gradient(rgba(8,10,14,.55),rgba(8,10,14,.75)),url(${C.bg[0]})`}"><div class="pzm-path"${C.hue ? ` style="--hue:${C.hue}deg"` : ''}>${nodes.join('')}</div></div>
       ${DEV && STA_CFG.devRefill ? '<button class="pzm-dev" id="pzmDev">補滿體力（測試）</button>' : ''}
       ${typeof Gacha !== 'undefined' && PzStory.gachaOpen() ? '<button class="pzm-gacha" id="pzmGacha" aria-label="抽卡"><i></i><b>抽卡</b></button>' : ''}
       ${typeof Gacha !== 'undefined' ? `<button class="pzm-gacha pzm-daily${this.dailyInfo().can ? ' dot' : ''}" id="pzmDaily" aria-label="每日簽到">${gIco('ui', 'icon_sign_entry')}<b>簽到</b></button>` : ''}
@@ -237,10 +240,22 @@ const Stage = {
     const dy = this.el.querySelector('#pzmDaily'); if (dy) dy.onclick = () => this.dailyPanel();
     const dev = this.el.querySelector('#pzmDev'); if (dev) dev.onclick = () => { this.refill(); this.staHud(); this.toast('體力已補滿'); };
     this.el.querySelectorAll('.pzm-node').forEach((b) => (b.onclick = () => this.detail(b.dataset.st)));
+    this.el.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => {
+      const N = PZ_CHAPTERS.find((c) => c.id === +b.dataset.ch), first = N && stageById(N.stages[0].id);
+      if (!first || !this.open(first)) return this.toast(`通關 ${PZ_STAGES[PZ_STAGES.indexOf(first) - 1].id} 後開放`);
+      this.ch = N; this.renderMap();
+    }));
     this.staHud();
     // 捲到目前要打的關卡
     const cur = this.el.querySelector('.pzm-node.open') || this.el.querySelector('.pzm-node.clear');
     if (cur) requestAnimationFrame(() => cur.scrollIntoView({ block: 'center' }));
+  },
+  // 上一章／下一章：掛在標題列下緣左右（不擠標題）；沒有那一章就不顯示，下一章未解鎖顯示半透明、點了提示條件
+  chBtn(d) {
+    const N = PZ_CHAPTERS.find((c) => c.id === this.ch.id + d);
+    if (!N) return '';
+    const lock = !this.open(stageById(N.stages[0].id));
+    return `<button class="pzm-ch ${d < 0 ? 'prev' : 'next'}${lock ? ' lock' : ''}" data-ch="${N.id}">${d < 0 ? '‹ 上一章' : '下一章 ›'}</button>`;
   },
   staHud() {
     const el = this.el && this.el.querySelector('#pzmSta'); if (!el) return;
@@ -305,8 +320,9 @@ const Stage = {
   },
   // 戰鬥結束回到地圖；next＝直接開下一關說明
   back(next) {
-    this.showMap(this.ch ? this.ch.id : 1);
-    if (next) { const i = PZ_STAGES.findIndex((s) => s.id === next); if (i >= 0 && i + 1 < PZ_STAGES.length && this.open(PZ_STAGES[i + 1])) this.detail(PZ_STAGES[i + 1].id); }
+    const i = next ? PZ_STAGES.findIndex((s) => s.id === next) : -1, N = i >= 0 && i + 1 < PZ_STAGES.length && this.open(PZ_STAGES[i + 1]) ? PZ_STAGES[i + 1] : null;
+    this.showMap(N ? N.ch.id : this.ch ? this.ch.id : 1);   // 下一關在下一章（例：1-10 → 2-1）就直接切過去
+    if (N) this.detail(N.id);
   },
 };
 

@@ -1307,6 +1307,12 @@ body.pz-on #app, body.pz-on #stagingTag { visibility: hidden; }
 .pz-fx.fx-combo, .pz-fx.fx-comboUp, .pz-fx.fx-time, .pz-fx.fx-convert { height: 95%; }   /* 正方形特效圖 */
 .pzm-break { flex: none; display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 44px; padding: 3px 8px !important; font-size: 14px; }
 .pzm-break small { font-size: 9px; color: #ffd76a; }
+.pzm-top { position: relative; z-index: 5; }
+.pzm-ch { position: absolute; top: calc(100% + 6px); padding: 4px 10px; border: 1px solid var(--goldline); border-radius: 14px; background: rgba(5,8,14,.72); color: var(--gold2); font-family: var(--brush); font-size: 13px; line-height: 1.2; box-shadow: 0 2px 6px rgba(0,0,0,.5); }   /* 章節切換：掛在標題列下緣，不佔標題寬 */
+.pzm-ch.prev { left: 8px; } .pzm-ch.next { right: 8px; }
+.pzm-scroll.cover { background-size: cover !important; background-position: 50% 100% !important; background-attachment: scroll !important; }   /* 章節封面（直式單張）：固定當底，不跟路徑捲動 */
+.pzm-ch.lock { opacity: .4; }
+.pzm-path[style*="--hue"] .pzm-node b { filter: hue-rotate(var(--hue)) saturate(.85); }   /* 第二章起：節點沿用第一章樣式，換冷色 */
 .pzm-break.ready { color: #fff3d6; border-color: var(--gold); background: linear-gradient(#8a3a1e, #5a1e10); animation: pzmPulse 1.4s infinite; }
 /* Combo 字放在隊員卡列（盤面上緣與敵人區之間），不蓋敵人名字與血條 */
 .pz-team { position: relative; }
@@ -1659,6 +1665,10 @@ button.st-opt.sel { border-color: var(--gold2); background: rgba(242,220,148,.14
 
 /* ── 劇情流程（js/pz-story.js）：戰友招募與抽卡解鎖對話、道侶欄位 ── */
 .pz-mem.mate { grid-column: 5; }
+.pz-team.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }   /* 臨時助戰：第 6 格（PZ_STORY.guest） */
+.pz-mem.guest { grid-column: 6; border-style: dashed; }
+.pz-team.n6 .pz-face { width: min(50px, 12.5vw, 7vh); }
+.pz-team.n6 .pz-sk { padding: 2px 3px; font-size: 10px; }
 .pzr-card.mate.blank { border-style: dashed; opacity: .55; }
 .pzr-card.mate.off .pzr-face { filter: grayscale(.8) brightness(.7); }
 .pzr-stale { color: #ffb36a; font-weight: 700; }

@@ -97,13 +97,15 @@ const Roster = {
   },
 
   // ───────── 組隊 ─────────
-  // 回傳 [隊長, 戰友…, 道侶]：主角固定在隊上，隊長可換成隊上的抽卡角色；道侶（副隊長）有才放最後
+  // 回傳 [隊長, 戰友…, 道侶, 助戰]：主角固定在隊上，隊長可換成隊上的抽卡角色；道侶（副隊長）有才放；助戰只在戰鬥中、助戰關卡才加（PZ_STORY.guest）
   team() {
     const g = this.d, hero = this.fromSnap(this.base(), '隊員', true), ms = this.mateIn();
     const mem = g.team.filter((id) => id && g.own[id]).map((id) => this.fromChar(id, '隊員'));
     const all = [hero, ...mem], cap = all.find((m) => m.id === g.cap) || hero;
     cap.pos = '隊長';
-    return [cap, ...all.filter((m) => m !== cap), ...(ms ? [this.fromSnap(ms, '道侶', false)] : [])];
+    const guest = typeof Puzzle !== 'undefined' && Puzzle.on && Puzzle.stage && typeof PzStory !== 'undefined' && PzStory.guestOn(Puzzle.stage.id)
+      ? [{ ...this.fromChar(PZ_STORY.guest.id, '助戰'), guest: true }] : [];
+    return [cap, ...all.filter((m) => m !== cap), ...(ms ? [this.fromSnap(ms, '道侶', false)] : []), ...guest];
   },
   // 隊長技＋副隊長技（道侶）＋同陣營加成＋道侶同行加成 → 效果清單（'self' 換成擁有者的屬性、陣營）
   calc(T) {
@@ -117,7 +119,7 @@ const Roster = {
     if (bond) bond.fx.forEach((e) => mods.push(e));
     // 同陣營加成：主角、副隊長是「萬用」，可補進任一陣營；各陣營＝抽卡角色數＋萬用數，只取最高的一個陣營
     const wild = T.filter((m) => m.wild).length, facs = [];
-    const best = Object.keys(PZ_FACS).map((f) => ({ fac: f, own: T.filter((m) => !m.wild && m.fac === f).length }))
+    const best = Object.keys(PZ_FACS).map((f) => ({ fac: f, own: T.filter((m) => !m.wild && !m.guest && m.fac === f).length }))
       .map((o) => ({ ...o, wild, n: o.own + wild, B: [...PZ_FAC_BONUS].reverse().find((b) => o.own + wild >= b.n) }))
       .filter((o) => o.B && o.own).sort((a, b) => b.n - a.n || b.own - a.own)[0];   // 同人數時抽卡角色多的優先
     if (best) {

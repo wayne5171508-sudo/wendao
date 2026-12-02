@@ -88,6 +88,9 @@ const PZ_SKILLS = {
   hy_sk:      { name: '赤蝶亂舞', cd: 4, desc: '本回合 Combo +3', fx: [{ t: 'combo', n: 3 }] },
   tj_lead:    { name: '天機推演', desc: '轉珠時間 +2 秒', fx: [{ t: 'time', sec: 2 }] },
   tj_sk:      { name: '窺天', cd: 4, desc: '本回合轉珠時間 +4 秒', fx: [{ t: 'time', sec: 4 }] },
+  // 紅綾（1202）：第二章臨時助戰，2-10 首通入隊並進 SR 池。隊長技壓在 SSR 厲天絕（火 ×2）之下、主動技低於厲天絕 7 倍／朱寂 8 倍
+  hl_lead:    { name: '烈羽連珠', desc: '火屬性隊員攻擊 ×1.6', fx: [{ t: 'atk', el: 'fire', mult: 1.6 }] },
+  hl_sk:      { name: '焚羽箭雨', cd: 6, desc: '以火屬性對全體造成攻擊 5 倍傷害', fx: [{ t: 'nuke', el: 'fire', mult: 5, all: true }] },
   // ── R ──
   lz_lead:    { name: '少年意氣', desc: '金屬性隊員攻擊 ×1.3', fx: [{ t: 'atk', el: 'metal', mult: 1.3 }] },
   lz_sk:      { name: '初鋒', cd: 5, desc: '以自身屬性造成攻擊 8 倍傷害', fx: [{ t: 'nuke', mult: 8 }] },
@@ -142,6 +145,7 @@ const PZ_CHARS = [
   { id: 'luqingchuan', name: '七彩劍尊・陸清川', el: 'metal', role: 'ctrl', fac: 'sect',  rare: 'SR', atk: 660, hp: 1200, rcv: 90, lead: 'lq_lead', sk: 'lq_sk', face: 'assets/char/luqingchuan_face.webp', art: 'assets/char/luqingchuan.webp' },
   { id: 'langye',      name: '噬魂・狼夜',      el: 'earth', role: 'dps',  fac: 'demon', rare: 'SR', atk: 760, hp: 1150, rcv: 50, lead: 'ly_lead', sk: 'ly_sk', face: 'assets/char/langye_face.webp', art: 'assets/char/langye.webp' },
   { id: 'suhongyu',    name: '赤蝶・蘇紅羽',    el: 'wood',  role: 'dps',  fac: 'rogue', rare: 'SR', atk: 720, hp: 1050, rcv: 80, lead: 'hy_lead', sk: 'hy_sk', face: 'assets/char/suhongyu_face.webp', art: 'assets/char/suhongyu.webp' },
+  { id: 'honglin',     name: '紅綾',           el: 'fire',  role: 'dps',  fac: 'rogue', rare: 'SR', atk: 740, hp: 1000, rcv: 70, lead: 'hl_lead', sk: 'hl_sk', face: 'assets/ui/char_honglin.webp', art: 'assets/char/honglin.webp' },
   { id: 'tianjizi',    name: '天機子',         el: 'metal', role: 'sup',  fac: 'rogue', rare: 'SR', atk: 560, hp: 1150, rcv: 130, lead: 'tj_lead', sk: 'tj_sk', face: 'assets/char/tianjizi_face.webp', art: 'assets/char/tianjizi.webp' },
   // R
   { id: 'linzhao',   name: '少年劍子・林昭',    el: 'metal', role: 'dps',  fac: 'sect',  rare: 'R', atk: 560, hp: 1000, rcv: 60, lead: 'lz_lead', sk: 'lz_sk', face: 'assets/char/linzhao_face.webp', art: 'assets/char/linzhao.webp' },
