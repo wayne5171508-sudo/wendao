@@ -522,6 +522,10 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 @keyframes impact { 0% { opacity: 0; transform: translate(-50%, -50%) scale(calc(var(--s) * .6)); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(var(--s)); } }
 #scene.bt-hit::before { content: ""; position: absolute; inset: 0; z-index: 4; background: #fff; pointer-events: none; animation: btHit .35s ease-out forwards; }
 @keyframes btHit { 0% { opacity: 0; } 10% { opacity: .55; } 100% { opacity: 0; } }
+.bt-zap { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; overflow: visible; }   /* 背景閃電：疊在雷劫狀態列（z-index 5）之上 */
+.bt-zap polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.bt-zap .g { stroke: rgba(140,110,255,.55); filter: drop-shadow(0 0 8px #8f6bff); } .bt-zap .m { stroke: #cdbfff; } .bt-zap .c { stroke: #fff; }
+[data-fx="low"] .bt-zap .g, [data-fx="off"] .bt-zap .g { filter: none; }
 .bt-bolt, .bt-impact { z-index: 5; }   /* 雷雲、天雷、落點圖已去黑底（*_alpha.webp），不用 screen：.bt-cloud 有 transform 會把 screen 隔開，黑底整塊蓋住背景 */   /* 天雷疊在白閃之上 */
 .bt-shield { position: absolute; transform: translate(-50%, -50%) scale(.6); opacity: 0; border-radius: 50%; border: 2px solid rgba(143,240,216,.75); background: radial-gradient(ellipse, rgba(143,240,216,.06) 40%, rgba(143,240,216,.25)); box-shadow: 0 0 22px rgba(143,240,216,.5), inset 0 0 18px rgba(143,240,216,.35); transition: transform .6s, opacity .6s; pointer-events: none; --crack: 0; }
 .bt-shield.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }

@@ -265,10 +265,19 @@ const Story = {
     tap.classList.add('hidden'); warn.classList.remove('go'); stopBolts();
     return 0.3 * (hp - (1 - dmgTotal));   // 不點時加成為 0；點得越準越高
   },
-  // 雷雲裡的背景落雷：每隔 0.6～1.8 秒一道即時生成的鋸齒閃電（0.12 秒）＋背景閃白，落點在人物上方隨機偏移；回傳停止函式
+  // 雷雲裡的背景落雷：每隔 0.6～1.8 秒一道即時生成的鋸齒閃電（0.12 秒）＋背景閃白（0.25 → 0，0.15 秒）
+  //  起點在狀態列上方，落點在人物頭上隨機偏移；畫在 .bt-zap（SVG，疊在狀態列之上）；回傳停止函式
   stormBolts(x, headY) {
     let on = true, id = 0;
-    const next = () => { id = setTimeout(() => { if (!on || !document.querySelector('#sceneContent .bt-cloud')) return; FX.lightning(x + U.rand(-110, 110), FX.h * U.rand(0.02, 0.1), x + U.rand(-70, 70), headY - U.rand(20, 70)); next(); }, U.rand(600, 1800)); };
+    const sc = $('#sceneContent'), s0 = $('#scene').getBoundingClientRect(), hud = sc.querySelector('.bt-hud'), top = hud ? hud.getBoundingClientRect().top - s0.top : 60;
+    const zap = () => {
+      const segs = FX.zapPath(x + U.rand(-110, 110), U.rand(0, Math.max(2, top - 8)), x + U.rand(-70, 70), headY - U.rand(20, 70));
+      const line = (pts, i) => { const q = pts.map((v) => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' '), w = i ? 0.5 : 1; return `<polyline class="g" points="${q}" stroke-width="${7 * w}"/><polyline class="m" points="${q}" stroke-width="${3 * w}"/><polyline class="c" points="${q}" stroke-width="${1.4 * w}"/>`; };
+      sc.insertAdjacentHTML('beforeend', `<svg class="bt-zap" width="${s0.width}" height="${s0.height}">${segs.map(line).join('')}</svg>`);
+      const el = sc.lastElementChild; setTimeout(() => el.remove(), 120);
+      FX.add({ k: 'wash', a: 0.25, life: 0.15 });
+    };
+    const next = () => { id = setTimeout(() => { if (!on || !document.querySelector('#sceneContent .bt-cloud')) return; zap(); next(); }, U.rand(600, 1800)); };
     next(); return () => { on = false; clearTimeout(id); };
   },
   // 一道天雷：天雷圖劈下、全畫面白閃、震動、落點爆發、衝擊波、靈罩裂紋與碎片

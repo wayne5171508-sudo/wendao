@@ -108,12 +108,12 @@ const FX = {
     const p = this.pool.pop() || {};
     p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.color = color; p.life = life; p.size = size; p.drag = drag; p.t = 0; this.parts.push(p);
   },
-  // 即時生成的鋸齒閃電：中點位移折線＋1～3 道分岔，亮白核心＋藍紫外發光，0.12 秒；同時背景閃白（0.25 → 0，0.15 秒）
-  lightning(x0, y0, x1, y1) {
+  // 鋸齒閃電路徑：中點位移折線＋1～3 道分岔；回傳折線陣列（第一條是主幹）
+  zapPath(x0, y0, x1, y1) {
     const jag = (ax, ay, bx, by, off, depth) => { if (!depth) return [[ax, ay], [bx, by]]; const mx = (ax + bx) / 2 + U.rand(-off, off), my = (ay + by) / 2 + U.rand(-off, off) * 0.3, a = jag(ax, ay, mx, my, off / 2, depth - 1); return a.concat(jag(mx, my, bx, by, off / 2, depth - 1).slice(1)); };
     const main = jag(x0, y0, x1, y1, Math.hypot(x1 - x0, y1 - y0) * 0.18, 5), segs = [main];
     for (let b = 0, n = Math.floor(U.rand(1, 4)); b < n; b++) { const [sx, sy] = main[Math.floor(U.rand(0.2, 0.7) * main.length)], L = U.rand(40, 110), a = Math.atan2(y1 - y0, x1 - x0) + U.rand(0.35, 0.9) * (Math.random() < 0.5 ? -1 : 1); segs.push(jag(sx, sy, sx + Math.cos(a) * L, sy + Math.sin(a) * L, L * 0.25, 3)); }
-    this.add({ k: 'zap', segs, life: 0.12 }); this.add({ k: 'wash', a: 0.25, life: 0.15 });
+    return segs;
   },
   // 護罩碎裂：沿橢圓邊緣產生六角光片向外飄
   hexBurst(cx, cy, rx, ry, color = '#bff4ff', fill = 'rgba(140,240,220,.18)') {
@@ -240,15 +240,8 @@ const FX = {
           c.beginPath(); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * p.size, Math.sin(a) * p.size); } c.closePath(); c.fill(); c.stroke(); break;
         }
         case 'dim': { const e = t / p.life; c.globalCompositeOperation = 'source-over'; c.globalAlpha = (e < 0.2 ? e / 0.2 : 1 - (e - 0.2) / 0.8) * p.a; c.fillStyle = '#050310'; c.fillRect(0, 0, W, H); break; }
+        case 'pop': { const r = p.r * (1.3 - k * 0.3); blob(c, p.x, p.y, r * 1.6, p.color); blob(c, p.x, p.y, r, '#ffffff'); break; }
         case 'wash': c.globalCompositeOperation = 'source-over'; c.globalAlpha = p.a * k; c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); break;
-        case 'zap': {
-          c.lineJoin = 'round'; c.lineCap = 'round';
-          const path = (pts) => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); };
-          p.segs.forEach((pts, i) => { const s = i ? 0.5 : 1; path(pts);
-            if (!this.low) { c.shadowColor = '#8f6bff'; c.shadowBlur = 18; } c.strokeStyle = 'rgba(140,110,255,.55)'; c.lineWidth = 7 * s; c.stroke();
-            c.shadowBlur = 0; c.strokeStyle = '#cdbfff'; c.lineWidth = 3 * s; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 1.4 * s; c.stroke(); });
-          break;
-        }
         case 'rays': { const e = 1 - k; c.strokeStyle = p.color; c.lineWidth = 2.2 * k + 0.4; c.lineCap = 'round';
           p.angs.forEach((a) => { c.beginPath(); c.moveTo(p.x + Math.cos(a) * (8 + e * 50), p.y + Math.sin(a) * (8 + e * 50)); c.lineTo(p.x + Math.cos(a) * (24 + e * 100), p.y + Math.sin(a) * (24 + e * 100)); c.stroke(); }); break; }
         case 'qi': {
@@ -266,6 +259,7 @@ const FX = {
           } else if (!p.done) {
             p.done = true;
             if (p.hit) { this.ring(p.x1, p.y1, p.color, 10, 95, 0.2, 4); const n = Math.round(U.rand(4, 6.99)), a0 = Math.random() * 6.283; this.add({ k: 'rays', x: p.x1, y: p.y1, color: '#ffffff', life: 0.2, angs: Array.from({ length: n }, (_, i) => a0 + (i / n) * 6.283 + U.rand(-0.2, 0.2)) }); this.flashRGB = '255,255,255'; this.flash = Math.max(this.flash, 0.3); }
+            else this.add({ k: 'pop', x: p.x1, y: p.y1, r: 26, color: p.color, life: 0.1 });   // 小劍氣：很小的命中閃點
             if (p.onHit) p.onHit();
           }
           break;
