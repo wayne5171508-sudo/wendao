@@ -45,7 +45,7 @@ const Tower = {
       waves, stone: C.stone(n), expSec: this.by(C.expSec, n), first: { items }, stars: [{ t: 'clear' }, { t: 'turns', n: C.turns(n) }, { t: 'hp', n: 0.3 }] };
   },
   build() {
-    const C = { id: 'lh', tower: true, name: '輪迴試煉・五十層', cover: TOWER_CFG.bg, hue: 0, bg: [TOWER_CFG.bg, TOWER_CFG.bg, TOWER_CFG.bg], stages: [] };
+    const C = { id: 'lh', tower: true, name: '輪迴試煉・五十層', cover: typeof ASSET_LIST !== 'undefined' && ASSET_LIST.includes(TOWER_CFG.page) ? TOWER_CFG.page : TOWER_CFG.bg, hue: 0, bg: [TOWER_CFG.bg, TOWER_CFG.bg, TOWER_CFG.bg], stages: [] };
     for (let n = 1; n <= TOWER_CFG.floors; n++) C.stages.push(this.floor(n));
     PZ_CHAPTERS.push(C);
     C.stages.forEach((s, i) => PZ_STAGES.push({ ...s, ch: C, idx: i }));
@@ -59,6 +59,7 @@ const Tower = {
 Tower.build();
 if (!ITEMS.ticket) ITEMS.ticket = { name: '仙緣券', color: '#ffd76a', desc: '1 張＝轉珠召喚單抽 1 次。' };   // 只供獎勵列顯示名稱；實際存在 Gacha.d.ticket
 if (!ICON_BALL.ticket) ICON_BALL.ticket = ['券', '#ffd76a'];
+if (!ICON_BALL.tower_entry) ICON_BALL.tower_entry = ['輪', '#b48cff'];
 
 (() => {
   // 仙緣券不進背包：從獎勵 items 拿出來加到抽卡券
@@ -99,8 +100,9 @@ if (!ICON_BALL.ticket) ICON_BALL.ticket = ['券', '#ffd76a'];
   const rm0 = Stage.renderMap;
   Stage.renderMap = function () {
     rm0.call(this);
+    this.el.classList.toggle('lh-map', !!this.ch.tower);   // 切回一般章節要拿掉，否則節點會留著輪迴的紫色
+    this.el.classList.toggle('lh-page', !!this.ch.tower && this.ch.cover === TOWER_CFG.page);
     if (!this.ch.tower) return;
-    this.el.classList.add('lh-map');
     this.el.querySelectorAll('.pzm-node').forEach((b) => {
       const st = stageById(b.dataset.st), A = Tower.affix(st.floor), B = TOWER_CFG.bosses[st.floor], sm = b.querySelector('small');
       if (sm) sm.textContent = A ? A.name : '';
@@ -132,7 +134,7 @@ if (!ICON_BALL.ticket) ICON_BALL.ticket = ['券', '#ffd76a'];
     const b = document.createElement('button'), open = Tower.open(), n = open ? Tower.cur() : 0;
     b.className = `region lh-entry${open ? '' : ' locked'}`; b.id = 'lhEntry';
     b.style.backgroundImage = `linear-gradient(90deg,rgba(5,8,14,.75),rgba(5,8,14,.2) 75%),url(${TOWER_CFG.bg})`;
-    b.innerHTML = `<i class="lh-ball">輪</i><h4>輪迴試煉</h4><p>${open ? (n ? `第 ${n} 層・${Tower.affix(n) ? Tower.affix(n).name : '無詞綴'}` : TOWER_CFG.end) : '通關 2-10 解鎖'}</p><span class="prog">${open ? `${n ? n - 1 : TOWER_CFG.floors} / ${TOWER_CFG.floors}` : ''}</span>`;
+    b.innerHTML = `${gIco('ui', 'tower_entry', 'lh-ball')}<h4>輪迴試煉</h4><p>${open ? (n ? `第 ${n} 層・${Tower.affix(n) ? Tower.affix(n).name : '無詞綴'}` : TOWER_CFG.end) : '通關 2-10 解鎖'}</p><span class="prog">${open ? `${n ? n - 1 : TOWER_CFG.floors} / ${TOWER_CFG.floors}` : ''}</span>`;
     b.onclick = () => { if (!open) { UI.toast('通關 2-10 解鎖', '#ffe7a0'); return; } Stage.showMap('lh'); };
     at.after(b);
   };

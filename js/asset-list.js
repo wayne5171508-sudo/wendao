@@ -1,7 +1,7 @@
 // 由 deploy.sh 產生：網頁版用到的素材清單（預載與離線快取）
 const ASSET_VER = '20261203173816';
 // 轉珠與抽卡專用素材：不進全遊戲預載，進轉珠地圖時才在背景下載（js/stage.js 的 Stage.preloadPz）
-const PZ_ASSET = /^assets\/(orb|pz|char|gacha)\/|^assets\/(mon|bg|map)\/(bg_)?ch2_|^assets\/fx\/pz_|^assets\/bg\/pz_|^assets\/audio\/((bgm_)?pz|atk|fx|sk|gacha|stage|boss)_|^assets\/mon\/(xuejia|lang_king|jing_old|kui_king|mine_\w+)\.|^assets\/map\/|^assets\/ui\/(banner|bar|btn|card|cd|chapter|el|entry|fac|hp|icon|panel|rare|result|sk|st|star|tag|timer|toast)_/;
+const PZ_ASSET = /^assets\/(orb|pz|char|gacha)\/|^assets\/(mon|bg|map)\/(bg_)?ch2_|^assets\/fx\/pz_|^assets\/bg\/(pz_|bg_tower)|^assets\/audio\/((bgm_)?pz|atk|fx|sk|gacha|stage|boss)_|^assets\/mon\/(xuejia|lang_king|jing_old|kui_king|mine_\w+)\.|^assets\/map\/|^assets\/ui\/(banner|bar|btn|card|cd|chapter|el|entry|fac|hp|icon|panel|rare|result|sk|st|star|tag|timer|toast)_/;
 const ASSET_LIST = [
   'assets/alch/furnace_fail.webp',
   'assets/alch/furnace_idle.webp',
@@ -84,6 +84,7 @@ const ASSET_LIST = [
   'assets/bg/bg_ch2_battlefield.webp',
   'assets/bg/bg_ch2_mine.webp',
   'assets/bg/bg_ch2_sect.webp',
+  'assets/bg/bg_tower.webp',
   'assets/cast/arc.webp',
   'assets/cast/huti.webp',
   'assets/cast/jianqi.webp',
@@ -459,6 +460,7 @@ const ASSET_LIST = [
   'assets/ui/tag_five.webp',
   'assets/ui/timer_fill.webp',
   'assets/ui/toast_bg.webp',
+  'assets/ui/tower_entry.webp',
   'assets/weapon/bitao.webp',
   'assets/weapon/blade/bitao.webp',
   'assets/weapon/blade/chixiao.webp',

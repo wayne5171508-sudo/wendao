@@ -51,6 +51,7 @@ const TOWER_CFG = {
     40: { id: 'ch2_boss_armor', edit: { 2: { cdCut: 1, atkMul: 1.25, banner: ['困獸之鬥', '出手再快，攻勢更猛'] } } },
     50: { id: 'ch2_boss_puppet', hp: 2.2, add: { at: 0.15, name: '輪迴之相', el: 'metal', atk: 1.3, cdCut: 1, leech: 0.2, banner: ['輪迴之相', '萬線歸一，出手加快，以血養絲'] } },
   },
-  bg: 'assets/bg/bg_ch2_sect.webp',
+  bg: 'assets/bg/bg_ch2_sect.webp',      // 戰鬥與入口卡底圖
+  page: 'assets/bg/bg_tower.webp',       // 塔頁（層列表）背景；不在素材清單就退回 bg
   end: '化神未開，敬請期待',
 };
