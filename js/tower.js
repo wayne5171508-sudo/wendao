@@ -20,7 +20,11 @@ const Tower = {
       if (B.add) M.phases.push({ ...M.phases[M.phases.length - 1], ...B.add });
       M.phases.forEach(cut);
     }
-    if (last) { const bk = B ? TOWER_CFG.bossK[n] || 1 : 1; M.hp = TOWER_CFG.lastHp * bk * (B && B.hp || 1); M.atk = M.atk * bk; }
+    if (last) {
+      const bk = B ? TOWER_CFG.bossK[n] || 1 : 1;
+      M.hp = TOWER_CFG.lastHp * bk * (B && B.hp || 1);
+      M.atk = B ? M.atk * bk : TOWER_CFG.lastAtk;
+    }
     const A = this.affix(n);
     if (A) ({
       feng: () => { const f = (c) => Math.min(c, Math.max(2, c - 1)); M.cd = f(M.cd); M.phases.forEach((p) => { if (p.cd) p.cd = f(p.cd); }); },

@@ -9,9 +9,10 @@ const TOWER_CFG = {
   unlock: '2-10',
   // 難度：k(n) = k1 × growth^(n−1)，套在該層所有怪物的血量與攻擊（同章節關卡的 k）
   // 校準 1202：自動玩家（束搜尋、平均 3 Combo）不帶道侶，見 PR 說明的勝率表
-  k1: 1.0, growth: 1.04,
-  lastHp: 60000,      // 第三波（精英／層主）基礎血量一律換成這個值再乘 k（各怪原本血量差太多，攻擊與機制照原本）
-  bossK: { 10: 1, 20: 1, 30: 1, 40: 1, 50: 1 },   // 層主層第三波另乘的倍率（血量與攻擊）
+  k1: 1.23, growth: 1.025,
+  lastHp: 35000,      // 第三波（精英／層主）基礎血量一律換成這個值再乘 k（各怪原本血量差太多，攻擊與機制照原本）
+  lastAtk: 1800,     // 非層主層第三波精英：基礎攻擊一律換成這個值（重擊倍率照原本）
+  bossK: { 10: 0.72, 20: 1.65, 30: 0.65, 40: 1.1, 50: 0.4 },   // 層主層第三波另乘的倍率（血量與攻擊），模擬校準；各首領原攻擊差很多（傀儡師 3780、屍傀王 1680），所以倍率差很大
   // 門檻與體力（to＝到第幾層為止）
   minLv: [{ to: 25, n: 6 }, { to: 50, n: 9 }],        // 結丹 6、元嬰 9
   cost: [{ to: 20, n: 10 }, { to: 40, n: 12 }, { to: 50, n: 15 }],
@@ -40,15 +41,15 @@ const TOWER_CFG = {
   ],
   // 怪物池（第一、二章既有怪物，圖與機制重用）：前兩波各 2～3 隻小怪，非層主層第三波為精英
   mobs: ['lang', 'hun', 'jing', 'kui', 'mo', 'ch2_fox', 'ch2_dragon', 'ch2_icefish', 'ch2_soldier', 'ch2_horse', 'ch2_puppet', 'ch2_guardian'],
-  // 精英不放水系（怨魂、寒潭精英）：第三波血量大，水剋火，隊伍主力火系時單層勝率會掉到個位數，曲線不平滑
-  elites: ['lang_alpha', 'jing_elite', 'mo_elite', 'ch2_horse_elite', 'ch2_guardian_elite', 'ch2_puppet_elite'],
-  // 層主：既有首領＋「輪迴相」，只用既有欄位；hp／atk 為倍率，phases 依序改原本各相（add 新增一相）
+  // 精英只用每 2 回合出手的四種（不放水系、不放 3～4 回合出手的）：第三波血量大，出手間隔或屬性差太多時單層勝率會從個位數跳到全勝
+  elites: ['lang_alpha', 'mo_elite', 'ch2_horse_elite', 'ch2_puppet_elite'],
+  // 層主：既有首領＋「輪迴相」，只用既有欄位；hp 為血量倍率（50 層傀儡師攻擊壓低、血量 ×2.2，免得一記重擊就超過全隊氣血），phases 依序改原本各相（add 新增一相）
   bosses: {
     10: { id: 'lang_king', hp: 1.2, phases: [{ name: '' }, { at: 0.5, name: '輪迴相', cdCut: 1, banner: ['輪迴之相', '狼王嘯月，出手加快'] }] },
     20: { id: 'kui_elite', edit: { 1: { leech: 0.15, banner: ['屍氣護體', '受傷減兩成，以血養屍'] } } },
     30: { id: 'jing_old', edit: { 1: { dr: 0.3 } }, add: { at: 0.25, name: '山崩', dr: 0.3, atk: 1.2, banner: ['山崩地裂', '石膚不退，攻勢更猛'] } },
     40: { id: 'ch2_boss_armor', edit: { 2: { cdCut: 1, atkMul: 1.25, banner: ['困獸之鬥', '出手再快，攻勢更猛'] } } },
-    50: { id: 'ch2_boss_puppet', add: { at: 0.15, name: '輪迴之相', el: 'metal', atk: 1.3, cdCut: 1, leech: 0.2, banner: ['輪迴之相', '萬線歸一，出手加快，以血養絲'] } },
+    50: { id: 'ch2_boss_puppet', hp: 2.2, add: { at: 0.15, name: '輪迴之相', el: 'metal', atk: 1.3, cdCut: 1, leech: 0.2, banner: ['輪迴之相', '萬線歸一，出手加快，以血養絲'] } },
   },
   bg: 'assets/bg/bg_ch2_sect.webp',
   end: '化神未開，敬請期待',
