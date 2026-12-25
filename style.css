@@ -990,7 +990,7 @@ body.busy { cursor: progress; }   /* 戰鬥進場前預載中 */
 /* B5 HUD：靈石數字不換行；320 寬以下靈根／戰力那行縮字、超出用省略號 */
 #hudRes .stone-amt, #hudRes span { white-space: nowrap; flex: none; }
 #hudRealm { min-width: 0; } #hudRealm > div { min-width: 0; }
-@media (max-width: 359px) { #hudRealm small { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+@media (max-width: 359px) { #hudRealm small { font-size: 10px; } }
 /* B8 矮螢幕機緣頁：場景縮小、「單抽／十連」移到保底列下方，第一屏就按得到 */
 @media (max-height: 640px) and (orientation: portrait) {
   #app.tall.fit #controls { max-height: 74vh; }
@@ -999,18 +999,18 @@ body.busy { cursor: progress; }   /* 戰鬥進場前預載中 */
   #ctrlContent > .pity-bar ~ .gacha-btns { order: 1; margin: 4px 0 8px; }
   #ctrlContent:has(> .gacha-btns) .gpeek .wframe { width: 32px; height: 32px; }
 }
-/* N1 HUD 左側：靈根列永遠一行、超出省略；境界名不被靈石擠到。320 寬把右側印章、靈石圖示、境界字級都縮一級 */
+/* N1 HUD 左側：靈根列放得下就一行，放不下在「・」後換行，戰力不能被省略號切掉；境界名不被靈石擠到。320 寬把右側印章、靈石圖示、境界字級都縮一級 */
 #hud { gap: 8px; }
 #hudRealm { flex: 0 1 auto; } #hudRes { flex: none; }
-#hudRealm small { text-wrap: nowrap; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* text-wrap 要一起設：前面的 text-wrap: balance 會讓它照樣換行 */
+#hudRealm small { text-wrap: wrap; line-height: 1.25; }
 #hudLv { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 359px) {
   #hud { padding-left: 8px; padding-right: 8px; gap: 4px; } #hudRealm { gap: 5px; }
   #hudRes .sealBtn { width: 34px; height: 34px; font-size: 16px; } #hudRes .stone-ico { width: 14px; height: auto; } #hudRes span { font-size: 15px; }
   #hudRealm b { font-size: 16px; letter-spacing: 0; } #hudSeal { width: 24px; height: 24px; font-size: 15px; flex: none; }
 }
-/* 360～399 寬（多數手機）：靈石到「10.0萬」以上時境界名會被擠成「築基・…」；右側印章縮一級、境界名去字距 */
-@media (min-width: 360px) and (max-width: 399px) {
+/* 360～449 寬（多數手機，含 402、430、440 的 iPhone）：靈石到「10.0萬」以上時境界名會被擠成「築基・…」；右側印章縮一級、境界名去字距 */
+@media (min-width: 360px) and (max-width: 449px) {
   #hud { gap: 6px; } #hudRes { gap: 6px; }
   #hudRes .sealBtn { width: 36px; height: 36px; font-size: 17px; }
   #hudRealm b { font-size: 18px; letter-spacing: 0; }
@@ -1720,8 +1720,6 @@ button.st-opt.sel { border-color: var(--gold2); background: rgba(242,220,148,.14
 body.fang-off #fangBar { display: none; }
 /* ───── 320 寬版面（QA 1127）───── */
 @media (max-width: 359px) {
-  /* 頂列：靈根與戰力改成最多兩行，戰力不被省略號切掉 */
-  #hudRealm small { white-space: normal; text-wrap: wrap; overflow: visible; text-overflow: clip; word-break: keep-all; line-height: 1.25; }
   /* 突破標題「築基・中期 → 築基・後期」一行放完 */
   #mBody .big.bt-lv { white-space: nowrap; font-size: min(22px, 5.4vw); letter-spacing: 0; }
   /* 洞府按鈕列：聚氣、道侶不被擠成直排 */
