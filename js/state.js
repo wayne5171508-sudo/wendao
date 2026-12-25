@@ -103,7 +103,6 @@ const S = {
   // 裝備通用：id 可能是兵器或法寶
   gDef(id) { return WEAPONS.find((x) => x.id === id) || FABAO.find((x) => x.id === id); },
   gOwn(id) { return this.d.weapons[id] || this.d.fabao[id]; },
-  isFb(id) { return FABAO.some((x) => x.id === id); },
   // 法寶加成：強化每級 +8%，突破每次 +25%（鏡的暴擊點數同樣放大）
   fStat(id) {
     const f = FABAO.find((x) => x.id === id), o = this.d.fabao[id]; if (!f || !o) return null;
