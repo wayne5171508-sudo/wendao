@@ -309,7 +309,7 @@ Story.say = ((say0) => function (who, text) { return say0.call(this, who, Char.t
 Object.assign(UI, {
   daoRoom: 'lingquan', daoInt: 'mild', daoSpeed: 1,
   dao() {
-    const g = Dao.g, C = Char.cur(), P = g.partner, lv = Dao.lv(), next = Dao.nextAt(), t = Dao.today(), online = DaoNet.online(), cloud = typeof Cloud !== 'undefined' && Cloud.on;
+    const g = Dao.g, P = g.partner, next = Dao.nextAt(), t = Dao.today(), online = DaoNet.online(), cloud = typeof Cloud !== 'undefined' && Cloud.on;
     this.tab = 'dao'; this.navLock();
     Audio2.setMood('sect'); this.setBg('dongfu', 'dim'); Audio2.loop && Audio2.loop('meditate', false);
     this.scene(`<div class="dao-hero"><div class="banner static" style="animation:none;top:20%"><b style="font-size:clamp(30px,9vw,48px)">道侶・合修</b><span>${P ? `${escHtml(HERO_NAME)} ✦ ${P.name}・${Dao.lvName()}` : '尚未結為道侶'}</span></div></div>`);

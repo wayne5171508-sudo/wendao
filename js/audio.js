@@ -91,8 +91,6 @@ const Audio2 = {
   ctx: null, bgmBus: null, sfxBus: null, synthOut: null, verb: null,
   set: { bgm: 0.5, sfx: 0.8, mute: false },   // 1129：BGM 預設 0.7 → 0.5（只影響沒拉過音量的玩家，見 loadSet）
   mood: 'title', cur: null, want: 'home', tracks: {}, buffers: {}, active: {}, loops: {}, nextT: 0, beat: 0, drone: null,
-  get musOn() { return !this.set.mute && this.set.bgm > 0; },
-  get sfxOn() { return !this.set.mute && this.set.sfx > 0; },
 
   loadSet() { try { const s = JSON.parse(localStorage.getItem(AUDIO_KEY) || '{}'); if (!s.bgmUser) delete s.bgm; Object.assign(this.set, s); } catch (e) {} },   // 沒手動拉過 BGM（bgmUser）就用新預設
   saveSet() { try { localStorage.setItem(AUDIO_KEY, JSON.stringify(this.set)); } catch (e) {} },
@@ -210,8 +208,7 @@ const Audio2 = {
   async bgm(key) {
     this.want = key;
     if (!this.ctx || this.cur === key) return;
-    const prev = this.cur; this.cur = key;
-    const t = this.ctx.currentTime;
+    this.cur = key;
     // 先淡出其他所有軌
     for (const [k, tr] of Object.entries(this.tracks)) if (k !== key && !(key === 'trib' && k === 'tribIntro')) this.fadeOut(tr);
     if (key === 'trib') return this.playTrib();

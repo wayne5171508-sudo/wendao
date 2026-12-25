@@ -1,5 +1,5 @@
 :root {
-  --ink: #0b121c; --ink2: #121c29; --paper: #e9e4d6; --dim: #93a0a8; --gold: #d8c48a; --gold2: #f2e2b0; --goldline: rgba(216,196,138,.42);
+  --ink: #0b121c; --paper: #e9e4d6; --dim: #93a0a8; --gold: #d8c48a; --gold2: #f2e2b0; --goldline: rgba(216,196,138,.42);
   --cinnabar: #b3261e; --cinnabar2: #d8443a; --qi: #8fd6e8;
   --brush: "LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai","DFKai-SB","Songti TC",serif;
   --serif: "Songti TC","Noto Serif TC","PMingLiU",serif;
@@ -72,8 +72,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 .hero-stage { position: absolute; left: 50%; bottom: 4%; height: 64%; transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; }
 .hero-stage img { height: 100%; filter: drop-shadow(0 10px 18px rgba(0,0,0,.6)); animation: breathe 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes breathe { 50% { transform: translateY(-4px) scale(1.008); } }
-.aura { position: absolute; left: 50%; bottom: 6%; width: 120%; aspect-ratio: 1; transform: translate(-50%, 25%); border-radius: 50%; background: radial-gradient(circle, rgba(143,214,232,.32), rgba(143,214,232,0) 60%); animation: auraPulse 3s ease-in-out infinite; pointer-events: none; }
-@keyframes auraPulse { 50% { opacity: .55; transform: translate(-50%, 25%) scale(1.06); } }
 .cult { display: grid; gap: 10px; }
 .cult-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .cult-head h2 { margin: 0; font-family: var(--brush); font-size: 26px; color: var(--gold2); letter-spacing: 3px; }
@@ -171,10 +169,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 /* ───── 煉丹 ───── */
 
 /* ───── 法寶 ───── */
-.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
-.slot-box { text-align: center; padding: 10px 4px; border: 1px solid var(--goldline); background: rgba(5,8,14,.4); }
-.slot-box small { display: block; font-size: 11px; color: var(--dim); }
-.slot-box b { display: block; font-family: var(--brush); font-size: 16px; font-weight: 400; margin-top: 4px; }
 .tier { font-size: 11px; padding: 0 5px; border: 1px solid currentColor; margin-left: 6px; font-family: var(--serif); font-style: normal; }
 
 /* ───── 對話與劇情 ───── */
@@ -285,23 +279,13 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 .pip { position: absolute; top: 4px; right: 18%; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font: 700 10px/16px system-ui; font-style: normal; color: #fff; background: var(--cinnabar2); }
 #nav button { position: relative; }
 #nav button.badge b::after { content: ""; position: absolute; top: 4px; right: calc(50% - 22px); width: 8px; height: 8px; border-radius: 50%; background: var(--cinnabar2); box-shadow: 0 0 6px var(--cinnabar2); }
-.wshow { position: relative; height: 210px; display: flex; align-items: center; justify-content: center; }
-.wshow.sm { height: 150px; }
-.wshow::before { content: ""; position: absolute; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), transparent 68%); }
-.wshow.t3::after, .wshow.t4::after { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; border: 1px solid var(--e); box-shadow: 0 0 20px var(--c); animation: swirl 9s linear infinite; border-style: dashed; }
-.wshow img { position: relative; height: 92%; transform: rotate(calc(var(--r) + 20deg)); filter: drop-shadow(0 0 12px var(--c)); z-index: 1; }
 /* 兵器光效：環繞主角的光暈與粒子 */
 .waura { position: absolute; inset: -6% -30%; z-index: -1; pointer-events: none; }
 .wglow { position: absolute; inset: 10% -10%; border-radius: 50%; }
-.wring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scaleY(2.1); }
-.wring i { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c), 0 0 2px #fff; animation: orbit var(--d) linear infinite; }
-@keyframes orbit { from { transform: rotate(var(--a)) translateX(var(--orb, 90px)); } to { transform: rotate(calc(var(--a) + 360deg)) translateX(var(--orb, 90px)); } }
-@keyframes wbob { 50% { transform: translateY(-10px); } }
 .waura.t1 .wglow { background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--c) 22%, transparent), transparent 65%); }
 .waura.t2 .wglow { background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--c) 32%, transparent), transparent 65%); animation: auraPulse2 2.6s ease-in-out infinite; }
 .waura.t3 .wglow { background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--e) 30%, transparent), color-mix(in srgb, var(--c) 20%, transparent) 40%, transparent 68%); animation: auraPulse2 2.2s ease-in-out infinite; }
 .waura.t4 .wglow { inset: -10% -50%; background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--e) 22%, transparent), color-mix(in srgb, var(--c) 10%, transparent) 50%, transparent); filter: blur(6px); animation: auraPulse2 1.6s ease-in-out infinite; }
-.waura.t4 .wring i { width: 6px; height: 6px; background: #ffd76a; box-shadow: 0 0 10px #ff6a4a, 0 0 3px #fff; }
 @keyframes auraPulse2 { 50% { opacity: .55; transform: scale(1.08); } }
 .heaven { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 70% -10%, rgba(255,90,50,.42), rgba(255,180,80,.12) 40%, transparent 70%); mix-blend-mode: screen; animation: auraPulse2 4s ease-in-out infinite; }
 /* 卷軸開啟時提示改到下方，不壓標題 */
@@ -320,7 +304,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 .hero-stage .hfig > img { animation: none; }
 .hero-stage.gear .hfig { animation: breathe 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
 .hero-stage.gear { left: 50%; height: 84%; bottom: 0; }
-.hfig .waura { --orb: 70px; }
 .wov { position: absolute; height: 0; transform-origin: 0 50%; pointer-events: none; }
 .hero-b .wov img, .wov img { position: absolute; left: 50%; top: 0; height: auto; transform-origin: 50% 50%; max-height: none; opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--r) - 90deg)); filter: drop-shadow(0 0 3px rgba(0,0,0,.5)); }
 .wov img.on { opacity: 1; }
@@ -335,7 +318,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 @keyframes bladeSweep { 0% { left: -22%; } 60%, 100% { left: 100%; } }
 .hilt { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle, #fff 0 8%, var(--c) 30%, transparent 70%); opacity: .55; }
 .hfig.t2 .hilt, .hfig.t3 .hilt, .hfig.t4 .hilt { width: 40px; height: 40px; margin: -20px; opacity: .9; animation: bladeGlow 1.8s ease-in-out infinite; }
-.char .hfig .waura { --orb: 60px; }
 .hfig.t2 .wglow { background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--c) 26%, transparent), transparent); }
 .hfig.t3 .wglow { background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--e) 26%, transparent), color-mix(in srgb, var(--c) 22%, transparent) 45%, transparent); }
 .hfig.t4 .wglow { inset: -4% -20%; background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--e) 34%, transparent), color-mix(in srgb, var(--c) 26%, transparent) 45%, transparent); filter: blur(4px); }
@@ -361,7 +343,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 [data-fx="off"] #heroB.blean.ready { transform: translateX(-50%); }
 #heroB .hfig.pose { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); transform-origin: 50% 100%; }
 #heroB .hfig.pose > img { filter: drop-shadow(0 6px 14px rgba(0,0,0,.7)); }
-#heroB .waura { --orb: 80px; }
 #heroB .hfig.blean { --c: #ff6a4a; --e: #ffd76a; }
 #scene.hitstop, #scene.hitstop * { animation-play-state: paused !important; }   /* 暴擊定格 */
 /* 全程試玩修正 */
@@ -377,8 +358,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 #mBody > .row:last-child { position: sticky; bottom: -10px; z-index: 2; margin: 10px -6px -10px; padding: 12px 6px 14px; background: linear-gradient(rgba(16,24,35,0), #111a26 30%); }
 /* 新得兵器放入副手：高亮並可一鍵換主手 */
 .wslot.fresh { padding: 6px 6px 6px 8px; gap: 6px; border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); animation: freshGlow 1.6s ease-in-out infinite; }
-.wslot-in { display: flex; align-items: center; gap: 8px; text-align: left; flex: 1; min-width: 0; }
-.wslot-in .wframe { width: 44px; height: 44px; }
 .wslot.fresh .seal.sm { min-width: 48px; padding: 4px 8px; font-size: 14px; letter-spacing: 0; }
 .li.fresh { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 70%); box-shadow: inset 3px 0 0 var(--c); }
 @keyframes freshGlow { 50% { box-shadow: 0 0 0 1px var(--c), 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); } }
@@ -481,10 +460,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 /* 機緣 */
 .gacha-ring { position: absolute; left: 50%; top: 58%; width: min(72%, 340px); aspect-ratio: 1; transform: translate(-50%, -50%); mix-blend-mode: screen; transition: transform .6s, filter .4s; }
 .gacha-ring img { width: 100%; height: 100%; animation: swirl 24s linear infinite; opacity: .8; }
-.gacha-ring.gather img { animation-duration: 2.5s; opacity: 1; }
-.gacha-ring.lit { transform: translate(-50%, -50%) scale(1.15); }
-.gacha-ring.lit img { filter: grayscale(1) brightness(1.4); }
-.gacha-ring.lit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); mix-blend-mode: multiply; opacity: .9; -webkit-mask: url(assets/fx/ring.webp) center / 100% 100%; mask: url(assets/fx/ring.webp) center / 100% 100%; }   /* 光陣依最高品階換色 */
 .gacha-sky { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity .5s; z-index: 1; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--e, #fff) 60%, transparent), color-mix(in srgb, var(--c, #fff) 45%, transparent) 45%, transparent 85%); }
 .gacha-sky.on { opacity: 1; }
 .pity { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 2px 0 8px; font-size: 13px; color: var(--dim); }
@@ -558,13 +533,8 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 @keyframes fzShake { 25% { transform: translateX(calc(-50% - 3px)) rotate(-.6deg); } 75% { transform: translateX(calc(-50% + 3px)) rotate(.6deg); } }
 .fz-pill { position: absolute; left: 50%; top: 30%; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle at 35% 30%, #fff, var(--c, #ffe7a0) 55%, rgba(0,0,0,.4)); box-shadow: 0 0 20px var(--c, #ffe7a0), 0 0 50px #ffe7a0; }
 .furnace.done-ok .fz-pill { display: none; }   /* 舊的圓球丹藥：改由 .pill-show 顯示實際丹藥圖 */
-@keyframes pillRise { 0% { opacity: 0; transform: translateY(40px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 1; transform: translateY(-70px) scale(1.15); } }
 /* ───── 持逆天劍：赤金光輪、雷光、粒子；換圖時閃光 ───── */
 .hfig.nitian { --c: #ff6a4a; --e: #ffd76a; isolation: isolate; }
-.nt-halo { position: absolute; left: 50%; top: 13%; width: 62%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1;
-  background: radial-gradient(circle, transparent 54%, rgba(255,215,106,.85) 57%, rgba(255,90,60,.9) 61%, transparent 66%), repeating-conic-gradient(rgba(255,215,106,.5) 0 2deg, transparent 2deg 15deg);
-  -webkit-mask-image: radial-gradient(circle, transparent 40%, #000 52%, #000 70%, transparent 72%); mask-image: radial-gradient(circle, transparent 40%, #000 52%, #000 70%, transparent 72%);
-  filter: drop-shadow(0 0 12px #ff6a4a); animation: swirl 12s linear infinite; }
 .nt-bolt { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 30% 40% at 25% 70%, rgba(200,170,255,.55), transparent 70%); mix-blend-mode: screen; opacity: 0; animation: ntBolt 2.6s steps(1) infinite; }
 @keyframes ntBolt { 0%, 60%, 66%, 100% { opacity: 0; } 62% { opacity: 1; } 64% { opacity: .3; } 65% { opacity: 1; } }
 .hfig.nitian > img { animation: ntGlow 2.6s ease-in-out infinite; }
@@ -576,9 +546,6 @@ button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; }
 .furnace.done-fail .fz-smoke { animation: smoke 1.7s ease-out forwards; }
 .furnace.done-fail .fz-smoke.s2 { animation-delay: .25s; left: 38%; }
 @keyframes smoke { 0% { opacity: 0; transform: translateY(20%) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-80%) scale(1.6); } }
-.hfig.nitian .wring { transform: scaleY(1.3); }
-.hfig.nitian .waura { --orb: 120px; }
-.hfig.nitian .wring i { width: 4px; height: 4px; margin: -2px; }
 /* ───── 丹爐仙氣：一律以丹爐中心為錨點、左右對稱 ─────
    外層座標：寬 = 丹爐 2.5 倍、高 = 丹爐 1.4 倍；丹爐中心 x = 50%，爐口 y ≈ 45.7%，爐底 y ≈ 94.3% */
 .furnace { --spd: 1; }
@@ -803,7 +770,6 @@ img { object-fit: contain; }
 .banner.bt b { font-size: clamp(26px, 7vw, 40px); }
 .banner.bt span { font-size: 12px; padding: 2px 18px; margin-top: 4px; }
 /* 怪物護罩（魔焰護體等減傷相）：包住怪物、緩慢脈動 */
-@keyframes swirlShield { to { rotate: 360deg; } }
 .mon.warded img#monImg { filter: var(--tint,) drop-shadow(0 0 10px rgba(160,60,220,.7)) drop-shadow(0 12px 22px rgba(0,0,0,.7)); }
 /* 連擊數：固定在畫面右側 */
 .combo-n { position: absolute; right: 12px; top: 40%; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; font-family: var(--brush); color: #ffd36a; text-shadow: 0 0 10px rgba(255,140,40,.8), 0 2px 3px #000; transition: opacity .3s; }
@@ -1122,7 +1088,6 @@ body.pz-on #app, body.pz-on #stagingTag { visibility: hidden; }
 @keyframes pzHit { 0%, 100% { transform: none; filter: none; } 40% { transform: translateX(-6px); filter: brightness(2); } 70% { transform: translateX(5px); } }
 @keyframes pzLunge { 0%, 100% { transform: none; } 45% { transform: translateY(14%) scale(1.12); } }
 @keyframes pzAtk { 0% { transform: none; } 40% { transform: translateY(-8px) scale(1.06); filter: brightness(1.6); } 100% { transform: none; } }
-@keyframes pzPop { from { transform: scale(1.5); } to { transform: none; } }
 @keyframes pzBlink { 50% { opacity: .55; } }
 @keyframes pzFx { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.08); } }
 /* 盤面是淺色奶油紙，screen 只會提亮會看不見；改用圖自己的亮度當遮罩（黑＝透明），淺底深底都看得到 */

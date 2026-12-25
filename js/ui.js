@@ -283,7 +283,6 @@ const UI = {
     if (force || this._full !== full || this._lv !== d.lv) {
       this._full = full; this._lv = d.lv;
       $('#hStats').innerHTML = [['氣血', st.hp], ['攻擊', st.atk], ['防禦', st.def], ['靈力', st.mp]].map(([k, v]) => `<div><b>${U.fmt(v)}</b>${k}</div>`).join('');
-      const pills = ['p_qi'].filter((p) => S.has(p));
       // 每個畫面只有一顆朱紅主印：修為滿時是「突破」，平時是「歷練」
       const canBreak = full && d.lv < MAX_LV;
       $('#hAct').innerHTML = canBreak

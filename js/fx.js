@@ -166,9 +166,6 @@ const FX = {
   },
   pillar(x, y, color, w = 90, life = 2) { this.add({ k: 'pillar', x, y, w, color, life }); },
   array(x, y, r, color, life = 1.2, spin = 1.6) { this.add({ k: 'array', x, y, r, color, life, spin }); },
-  swordRain(x, y, color) {
-    for (let i = 0; i < 18; i++) { const sx = x + U.rand(-120, 120), d = i * 0.035; this.add({ k: 'sword', x0: sx + U.rand(-30, 30), y0: -40, x1: x + U.rand(-50, 50), y1: y + U.rand(-30, 30), color, life: 0.45 + d, delay: d }); }
-  },
   shake(el, mag = 6) {
     if (!el || this.noShake || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${mag}px,${-mag / 2}px)` }, { transform: `translate(${-mag}px,${mag / 2}px)` }, { transform: `translate(${mag / 2}px,0)` }, { transform: 'translate(0,0)' }], { duration: 220 });
@@ -284,12 +281,6 @@ const FX = {
           break;
         }
         case 'array': c.translate(p.x, p.y); c.scale(1, 0.42); c.rotate(p.t * p.spin); drawArray(c, p.r * (0.7 + 0.3 * Math.min(1, t / 0.2)), p.color); break;
-        case 'sword': {
-          const e = Math.min(1, t / (p.life - p.delay)), x = U.lerp(p.x0, p.x1, e * e), y = U.lerp(p.y0, p.y1, e * e), ang = Math.atan2(p.y1 - p.y0, p.x1 - p.x0);
-          c.translate(x, y); c.rotate(ang); c.shadowColor = p.color; c.shadowBlur = 14; c.fillStyle = p.color;
-          c.beginPath(); c.moveTo(26, 0); c.lineTo(-14, -3.5); c.lineTo(-14, 3.5); c.closePath(); c.fill(); c.fillStyle = '#fff'; c.fillRect(-18, -6, 3, 12);
-          break;
-        }
         case 'text': {
           const sc = 1 + Math.max(0, 0.12 - t) * 5; c.globalAlpha = Math.min(1, k * 2.2);
           c.translate(p.x, p.y); c.scale(sc, sc); c.font = `700 ${p.size}px ${BRUSH}`; c.textAlign = 'center';
