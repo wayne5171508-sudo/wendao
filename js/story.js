@@ -178,7 +178,6 @@ const Story = {
   afterClear(rid, idx, first) {
     const R = REGIONS.find((r) => r.id === rid);
     if (R.test || !first || idx !== R.stages.length - 1) return false;   // 測試關不觸發劇情
-    const next = { sect: 'village', village: 'wild', wild: 'realm' }[rid];
     const play = (bg, lines, after) => this.run(async () => {
       UI.mode('story'); this.stage(bg, '', this.heroChar());
       await this.lines(lines); this.hideDlg(); UI.mode('game');
@@ -242,7 +241,7 @@ const Story = {
     tap.classList.remove('hidden');
     const weight = (i) => (i === n - 1 ? 2.4 : 1 + i * 0.18), total = Array.from({ length: n }, (_, i) => weight(i)).reduce((a, b) => a + b, 0);
     const dmgTotal = major ? TRIB.dmg.major : TRIB.dmg.minor;
-    let hp = 1, taps = 0;
+    let hp = 1;
     for (let i = 0; i < n; i++) {
       const last = i === n - 1, power = i / Math.max(1, n - 1);
       // 預警：雲心閃電、頭頂紅圈收攏 0.5 秒
@@ -255,7 +254,6 @@ const Story = {
       const dt = tapAt ? strikeAt - tapAt : Infinity, grade = dt <= 200 && dt >= -80 ? 'perfect' : dt <= TRIB.warn ? 'good' : 'none';
       tap.classList.remove('pressed');
       const mult = grade === 'perfect' ? TRIB.perfect : grade === 'good' ? TRIB.good : 1;
-      if (grade !== 'none') taps++;
       hp = Math.max(0.03, hp - (dmgTotal * weight(i) / total) * mult);
       this.strike(footX, cy, headY, power, last, shield, 1 - hp, grade);
       $('#tbN').textContent = i + 1; $('#tbS').style.width = hp * 100 + '%'; $('#tbP').textContent = Math.round(hp * 100) + '%';
@@ -312,7 +310,7 @@ const Story = {
     }
   },
   async _breakShow(use) {
-    const major = isMajor(S.d.lv), cx = FX.w / 2, before = S.stats(), rate0 = S.rate();
+    const major = isMajor(S.d.lv), before = S.stats(), rate0 = S.rate();
     $('#ctrlContent').style.pointerEvents = 'none'; $('#nav').style.pointerEvents = 'none'; $('#controls').classList.add('busy');
     const sc = $('#sceneContent'), stage = sc.querySelector('.hero-stage'), r = stage.getBoundingClientRect(), s0 = $('#scene').getBoundingClientRect();
     const footX = r.left - s0.left + r.width / 2, footY = r.bottom - s0.top - r.height * 0.06, cy = footY - r.height * 0.45;

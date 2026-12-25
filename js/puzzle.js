@@ -354,7 +354,7 @@ const Puzzle = {
     }
     ctx.globalAlpha = 1;
     if (this.held) {
-      const h = this.held, d = this.dpr;
+      const h = this.held;
       // 原位留淡影；手上的珠子是盤面外的浮層 #pzLift（canvas 畫不到盤面外），每幀只改 transform
       ctx.globalAlpha = PZ_DRAG.ghostAlpha; ctx.drawImage(this.sprites[h.o.c], h.c * cs, h.r * cs, cs, cs);
       ctx.globalAlpha = 1;

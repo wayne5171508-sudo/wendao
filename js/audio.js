@@ -210,8 +210,7 @@ const Audio2 = {
   async bgm(key) {
     this.want = key;
     if (!this.ctx || this.cur === key) return;
-    const prev = this.cur; this.cur = key;
-    const t = this.ctx.currentTime;
+    this.cur = key;
     // 先淡出其他所有軌
     for (const [k, tr] of Object.entries(this.tracks)) if (k !== key && !(key === 'trib' && k === 'tribIntro')) this.fadeOut(tr);
     if (key === 'trib') return this.playTrib();
